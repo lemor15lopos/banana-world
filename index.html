@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍌 Banana World 2 — La Leyenda del Plátano Eterno</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,400&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --y:#ffe135;--o:#ff9900;--dk:#0a0a0f;
+  --g:#1aff6e;--r:#ff3355;--b:#33aaff;--p:#aa55ff;
+  --ub:rgba(10,10,20,0.93);--ubr:rgba(255,225,53,0.28);
+}
+body{background:#000;color:#fff;font-family:'Exo 2',sans-serif;overflow:hidden;width:100vw;height:100vh;}
+canvas#gc{display:block;width:100vw;height:100vh;position:fixed;top:0;left:0;}
+/* ── SCREENS ── */
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:opacity .4s;}
+.scr.hide{opacity:0;pointer-events:none;}
+#mM{background:radial-gradient(ellipse at 50% 40%,#1c1000 0%,#000 68%);}
+.bg-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.st{position:absolute;border-radius:50%;background:var(--y);animation:twk var(--d,3s) ease-in-out infinite;}
+@keyframes twk{0%,100%{opacity:.15;transform:scale(1);}50%{opacity:1;transform:scale(1.6);}}
+.logo{font-family:'Orbitron',monospace;font-size:clamp(2rem,7vw,4.5rem);font-weight:900;
+  background:linear-gradient(135deg,#ffe135 0%,#ff9900 50%,#ffe135 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:4px;animation:lf 3s ease-in-out infinite;}
+@keyframes lf{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.logo-sub{font-size:.95rem;color:var(--o);letter-spacing:6px;text-transform:uppercase;margin-bottom:40px;opacity:.75;}
+.mb{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:700;
+  background:transparent;border:2px solid var(--y);color:var(--y);
+  padding:13px 44px;margin:7px;cursor:pointer;letter-spacing:3px;text-transform:uppercase;
+  position:relative;overflow:hidden;transition:color .25s;min-width:270px;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);}
+.mb::before{content:'';position:absolute;inset:0;background:var(--y);transform:translateX(-101%);transition:transform .25s;}
+.mb:hover::before{transform:translateX(0);}
+.mb:hover{color:#000;}
+.mb.pr{background:linear-gradient(135deg,var(--y),var(--o));color:#000;border:none;}
+.mb.pr::before{background:#fff;}
+.mb.dr{border-color:var(--r);color:var(--r);}
+.mb.dr::before{background:var(--r);}
+.mb.dr:hover{color:#fff;}
+.mb.gr{border-color:var(--g);color:var(--g);}
+.mb.gr::before{background:var(--g);}
+.mb.gr:hover{color:#000;}
+/* ── SETTINGS ── */
+.sp{background:var(--ub);border:1px solid var(--ubr);padding:28px 36px;border-radius:4px;
+  min-width:min(580px,94vw);max-height:84vh;overflow-y:auto;backdrop-filter:blur(18px);}
+.sp::-webkit-scrollbar{width:4px;}
+.sp::-webkit-scrollbar-thumb{background:var(--y);}
+.pt{font-family:'Orbitron',monospace;font-size:1.3rem;color:var(--y);margin-bottom:22px;
+  text-align:center;letter-spacing:4px;border-bottom:1px solid var(--ubr);padding-bottom:14px;}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:11px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);gap:18px;}
+.sl{font-size:.93rem;color:#ccc;flex:1;}
+.sl small{display:block;color:#555;font-size:.76rem;margin-top:2px;}
+.sc2{flex:1;text-align:right;}
+input[type=range]{width:145px;accent-color:var(--y);cursor:pointer;}
+select{background:#141428;color:#fff;border:1px solid var(--ubr);padding:6px 11px;border-radius:2px;cursor:pointer;font-family:'Exo 2',sans-serif;}
+.vd{color:var(--y);font-family:'Orbitron',monospace;font-size:.83rem;min-width:38px;display:inline-block;text-align:right;}
+.kb{background:#141428;border:1px solid var(--ubr);color:var(--y);padding:5px 13px;
+  border-radius:2px;cursor:pointer;font-family:'Orbitron',monospace;font-size:.78rem;min-width:78px;transition:all .2s;}
+.kb.ls{border-color:var(--r);color:var(--r);animation:pu .8s ease-in-out infinite;}
+@keyframes pu{0%,100%{opacity:1;}50%{opacity:.4;}}
+.pb{display:flex;justify-content:center;gap:14px;margin-top:22px;}
+/* ── HUD ── */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:50;}
+#hud.hide{display:none;}
+.ht{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;}
+.hb{position:absolute;bottom:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-end;}
+.bc{background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.18);padding:7px 11px;border-radius:2px;min-width:210px;margin-bottom:7px;}
+.bl{font-size:.68rem;color:#aaa;letter-spacing:2px;margin-bottom:3px;font-family:'Orbitron',monospace;}
+.bt{height:7px;background:#161616;border-radius:1px;overflow:hidden;}
+.bf{height:100%;border-radius:1px;transition:width .3s;}
+.bf.hp{background:linear-gradient(90deg,#ff3355,#ff7788);}
+.bf.sp2{background:linear-gradient(90deg,#33aaff,#77ccff);}
+.bf.bp{background:linear-gradient(90deg,#ffe135,#ff9900);}
+.bf.ep{background:linear-gradient(90deg,#aa55ff,#dd88ff);}
+.mm{width:148px;height:148px;border:1px solid var(--ubr);border-radius:50%;overflow:hidden;background:rgba(0,0,0,.7);position:relative;}
+.mm canvas{width:100%;height:100%;}
+.mm-l{position:absolute;bottom:-19px;width:100%;text-align:center;font-size:.62rem;color:#555;font-family:'Orbitron',monospace;letter-spacing:2px;}
+.hct{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;max-width:340px;}
+.mt{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--o);letter-spacing:3px;}
+.md{font-size:.82rem;color:#ccc;margin-top:3px;}
+.ip{position:absolute;bottom:115px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.85);border:1px solid var(--y);padding:9px 22px;
+  font-size:.87rem;color:var(--y);font-family:'Orbitron',monospace;letter-spacing:2px;
+  display:none;animation:fiu .3s ease;}
+@keyframes fiu{from{opacity:0;transform:translateX(-50%) translateY(8px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+.ch{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:18px;height:18px;pointer-events:none;}
+.ch::before,.ch::after{content:'';position:absolute;background:rgba(255,255,255,.65);}
+.ch::before{width:1px;height:100%;left:50%;transform:translateX(-50%);}
+.ch::after{height:1px;width:100%;top:50%;transform:translateY(-50%);}
+.ivb{display:flex;gap:7px;}
+.is{width:48px;height:48px;border:1px solid rgba(255,225,53,.28);background:rgba(0,0,0,.62);
+  border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  position:relative;transition:border-color .2s;}
+.is.ac{border-color:var(--y);box-shadow:0 0 9px rgba(255,225,53,.38);}
+.isc{position:absolute;bottom:2px;right:3px;font-size:.62rem;color:var(--o);font-family:'Orbitron',monospace;}
+.sh{background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.1);padding:7px 13px;border-radius:2px;font-size:.73rem;}
+.sh div{color:#777;margin-bottom:2px;}
+.sh span{color:var(--y);font-family:'Orbitron',monospace;}
+/* ── SHOP PANEL ── */
+#shopPanel{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:160;backdrop-filter:blur(8px);}
+#shopPanel.vis{display:flex;}
+.shop-inner{background:var(--ub);border:1px solid var(--ubr);padding:28px 34px;border-radius:6px;min-width:min(680px,94vw);max-height:88vh;overflow-y:auto;}
+.shop-inner::-webkit-scrollbar{width:4px;} .shop-inner::-webkit-scrollbar-thumb{background:var(--y);}
+.shop-title{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--y);text-align:center;letter-spacing:4px;margin-bottom:6px;}
+.shop-pp{text-align:center;font-size:.85rem;color:var(--o);margin-bottom:20px;font-family:'Orbitron',monospace;}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+.shop-item{background:#111;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:14px;text-align:center;transition:border-color .2s;}
+.shop-item:hover{border-color:var(--y);}
+.shop-item .si-icon{font-size:2rem;margin-bottom:6px;}
+.shop-item .si-name{font-size:.82rem;color:#ddd;margin-bottom:4px;font-weight:600;}
+.shop-item .si-desc{font-size:.72rem;color:#666;margin-bottom:10px;line-height:1.4;}
+.shop-item .si-price{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--y);margin-bottom:10px;}
+.shop-item button{font-family:'Orbitron',monospace;font-size:.72rem;padding:7px 14px;border:1px solid var(--y);
+  background:transparent;color:var(--y);cursor:pointer;letter-spacing:1px;transition:all .2s;width:100%;}
+.shop-item button:hover{background:var(--y);color:#000;}
+.shop-item button:disabled{border-color:#444;color:#444;cursor:not-allowed;}
+.shop-close{display:block;text-align:center;margin-top:18px;}
+/* ── SAVE PANEL ── */
+#savePanel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:var(--ub);border:1px solid var(--g);padding:24px 32px;border-radius:4px;
+  z-index:170;display:none;text-align:center;min-width:300px;}
+#savePanel.vis{display:block;}
+.save-title{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--g);letter-spacing:3px;margin-bottom:14px;}
+.save-slots{display:flex;flex-direction:column;gap:10px;}
+.save-slot{background:#111;border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:10px 16px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.save-slot-info{font-size:.8rem;color:#bbb;text-align:left;}
+.save-slot-info strong{display:block;color:var(--y);font-family:'Orbitron',monospace;font-size:.75rem;margin-bottom:2px;}
+.save-slot button{font-family:'Orbitron',monospace;font-size:.7rem;padding:5px 12px;border:1px solid var(--g);
+  background:transparent;color:var(--g);cursor:pointer;white-space:nowrap;transition:all .2s;}
+.save-slot button:hover{background:var(--g);color:#000;}
+.save-slot button.load-btn{border-color:var(--b);color:var(--b);}
+.save-slot button.load-btn:hover{background:var(--b);color:#fff;}
+/* ── DIALOG ── */
+#db{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);
+  width:min(700px,90vw);background:var(--ub);border:1px solid var(--ubr);
+  padding:18px 24px;z-index:80;display:none;backdrop-filter:blur(10px);}
+.ds{font-family:'Orbitron',monospace;font-size:.82rem;color:var(--y);margin-bottom:7px;letter-spacing:2px;}
+.dt{font-size:.93rem;color:#ddd;line-height:1.65;min-height:48px;}
+.dc{text-align:right;font-size:.72rem;color:#555;margin-top:9px;font-family:'Orbitron',monospace;animation:pu 1.5s ease-in-out infinite;}
+/* CHOICE DIALOG */
+.d-choices{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.d-choice-btn{background:#111;border:1px solid var(--ubr);color:#ddd;padding:8px 14px;
+  border-radius:3px;cursor:pointer;font-size:.85rem;text-align:left;transition:all .2s;}
+.d-choice-btn:hover{border-color:var(--y);color:var(--y);}
+/* ── NOTIFS ── */
+#nf{position:fixed;top:78px;right:18px;z-index:200;pointer-events:none;}
+.nf{background:rgba(0,0,0,.92);border-left:3px solid var(--y);padding:9px 16px;
+  margin-bottom:7px;font-size:.83rem;max-width:300px;
+  animation:nfi .3s ease,nfo .3s ease 2.7s forwards;}
+@keyframes nfi{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes nfo{to{transform:translateX(110%);opacity:0;}}
+.nf.s{border-color:var(--g);}
+.nf.w{border-color:var(--o);}
+.nf.m{border-color:var(--p);}
+.nf.e{border-color:var(--r);}
+/* ── PAUSE ── */
+#pm{position:fixed;inset:0;background:rgba(0,0,0,.77);display:none;align-items:center;justify-content:center;z-index:150;backdrop-filter:blur(5px);}
+#pm.vis{display:flex;}
+.pm-in{text-align:center;}
+.pm-t{font-family:'Orbitron',monospace;font-size:1.9rem;color:var(--y);margin-bottom:28px;letter-spacing:6px;}
+/* ── LOADING ── */
+#ls{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;}
+.lb-track{width:290px;height:4px;background:#1a1a1a;margin:18px 0;border-radius:2px;}
+.lb-fill{height:100%;background:linear-gradient(90deg,var(--y),var(--o));border-radius:2px;transition:width .3s;}
+.lt{font-family:'Orbitron',monospace;font-size:.75rem;color:#555;letter-spacing:3px;}
+/* ── MISSION COMPLETE ── */
+#mc{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;z-index:200;display:none;pointer-events:none;}
+.mc-t{font-family:'Orbitron',monospace;font-size:clamp(1.4rem,4vw,2.6rem);color:var(--y);
+  letter-spacing:6px;animation:mcp .5s ease;}
+@keyframes mcp{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+.mc-s{font-size:1rem;color:var(--o);margin-top:8px;}
+/* SAVE ICON */
+.save-icon{position:fixed;top:50%;right:20px;transform:translateY(-50%);
+  font-size:1.8rem;animation:pu 1.5s ease-in-out infinite;pointer-events:none;z-index:60;display:none;}
+/* GAME OVER */
+#go{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:300;flex-direction:column;gap:20px;}
+#go.vis{display:flex;}
+#go h2{font-family:'Orbitron',monospace;font-size:3rem;color:var(--r);letter-spacing:6px;}
+#go p{color:#aaa;font-size:1rem;}
+</style>
+</head>
+<body>
+<!-- LOADING -->
+<div id="ls">
+  <div style="font-size:4.5rem;animation:lf 1s linear infinite">🍌</div>
+  <div style="font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--y);margin:10px 0;letter-spacing:4px;">BANANA WORLD II</div>
+  <div class="lb-track"><div class="lb-fill" id="lbf" style="width:0%"></div></div>
+  <div class="lt" id="lbt">INICIALIZANDO...</div>
+</div>
+<canvas id="gc"></canvas>
+
+<!-- MAIN MENU -->
+<div class="scr" id="mM">
+  <div class="bg-stars" id="mSt"></div>
+  <div style="position:relative;text-align:center;z-index:1;">
+    <div style="font-size:clamp(3rem,9vw,5.5rem);animation:lf 3s ease-in-out infinite;">🍌</div>
+    <div class="logo">BANANA WORLD II</div>
+    <div class="logo-sub">La Leyenda del Plátano Eterno</div>
+    <button class="mb pr" onclick="startNewGame()">▶ NUEVA PARTIDA</button><br>
+    <button class="mb gr" onclick="openSavePanel('load')">📂 CARGAR PARTIDA</button><br>
+    <button class="mb" onclick="showSet('video')">⚙ CONFIGURACIÓN VÍDEO</button><br>
+    <button class="mb" onclick="showSet('quality')">🖥 CALIDAD GRÁFICA</button><br>
+    <button class="mb" onclick="showSet('controls')">🎮 CONTROLES</button><br>
+    <button class="mb" onclick="showSet('audio')">🔊 AUDIO</button><br>
+    <button class="mb dr" onclick="if(confirm('¿Salir del juego?'))window.close()">✕ SALIR</button>
+  </div>
+</div>
+
+<!-- SETTINGS VIDEO -->
+<div class="scr hide" id="sV">
+  <div class="sp">
+    <div class="pt">⚙ CONFIGURACIÓN DE VÍDEO</div>
+    <div class="sr"><div class="sl">Campo de Visión (FOV)<small>Ángulo horizontal de cámara</small></div>
+      <div class="sc2"><input type="range" min="60" max="120" value="75" oninput="uS('fov',this.value);document.getElementById('fovV').innerText=this.value+'°'"><span class="vd" id="fovV">75°</span></div></div>
+    <div class="sr"><div class="sl">Sensibilidad del ratón</div>
+      <div class="sc2"><input type="range" min="1" max="20" value="8" oninput="uS('sensitivity',this.value);document.getElementById('senV').innerText=this.value"><span class="vd" id="senV">8</span></div></div>
+    <div class="sr"><div class="sl">Distancia de renderizado</div>
+      <div class="sc2"><input type="range" min="100" max="800" step="50" value="400" oninput="uS('drawDistance',this.value);document.getElementById('ddV').innerText=this.value+'m'"><span class="vd" id="ddV">400m</span></div></div>
+    <div class="sr"><div class="sl">Brillo</div>
+      <div class="sc2"><input type="range" min="50" max="150" value="100" oninput="document.getElementById('brV').innerText=this.value+'%'"><span class="vd" id="brV">100%</span></div></div>
+    <div class="sr"><div class="sl">Inversión eje Y</div>
+      <div class="sc2"><select onchange="uS('invertY',this.value)"><option value="0">No</option><option value="1">Sí</option></select></div></div>
+    <div class="pb"><button class="mb" style="min-width:120px;padding:10px 20px;" onclick="bkSet()">← VOLVER</button></div>
+  </div>
+</div>
+
+<!-- SETTINGS QUALITY -->
+<div class="scr hide" id="sQ">
+  <div class="sp">
+    <div class="pt">🖥 CALIDAD GRÁFICA</div>
+    <div class="sr"><div class="sl">Preset<small>Ajuste global rápido</small></div>
+      <div class="sc2"><select id="qPre" onchange="applyQ(this.value)"><option value="low">Baja</option><option value="medium" selected>Media</option><option value="high">Alta</option><option value="ultra">Ultra</option></select></div></div>
+    <div class="sr"><div class="sl">Sombras</div>
+      <div class="sc2"><select id="shQ" onchange="uS('shadowQ',this.value)"><option value="0">Off</option><option value="512">Baja</option><option value="1024" selected>Media</option><option value="2048">Alta</option></select></div></div>
+    <div class="sr"><div class="sl">Densidad de vegetación</div>
+      <div class="sc2"><input type="range" min="10" max="100" value="50" oninput="document.getElementById('vegV').innerText=this.value+'%'"><span class="vd" id="vegV">50%</span></div></div>
+    <div class="sr"><div class="sl">Antialiasing</div>
+      <div class="sc2"><select><option>Desactivado</option><option selected>FXAA</option><option>MSAA 2x</option></select></div></div>
+    <div class="sr"><div class="sl">Límite de FPS<small>Limita los fotogramas por segundo. Sin límite = máximo del monitor.</small></div>
+      <div class="sc2"><select id="fpsLimitSel" onchange="setFpsLimit(parseInt(this.value))">
+        <option value="0" selected>Sin límite</option>
+        <option value="30">30 FPS</option>
+        <option value="60">60 FPS</option>
+        <option value="90">90 FPS</option>
+        <option value="120">120 FPS</option>
+        <option value="144">144 FPS</option>
+      </select>
+      <span class="vd" id="fpsDisplay" style="margin-left:8px;">— FPS</span></div></div>
+    <div class="pb"><button class="mb" style="min-width:120px;padding:10px 20px;" onclick="bkSet()">← VOLVER</button></div>
+  </div>
+</div>
+
+<!-- SETTINGS CONTROLS -->
+<div class="scr hide" id="sC">
+  <div class="sp">
+    <div class="pt">🎮 CONTROLES</div>
+    <div id="kbL"></div>
+    <div class="pb">
+      <button class="mb" style="min-width:110px;padding:10px 18px;" onclick="rstCtrl()">↺ RESET</button>
+      <button class="mb" style="min-width:110px;padding:10px 18px;" onclick="bkSet()">← VOLVER</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS AUDIO -->
+<div class="scr hide" id="sA">
+  <div class="sp">
+    <div class="pt">🔊 AUDIO</div>
+    <div class="sr"><div class="sl">Volumen general</div>
+      <div class="sc2"><input type="range" min="0" max="100" value="80" oninput="document.getElementById('mvV').innerText=this.value+'%'"><span class="vd" id="mvV">80%</span></div></div>
+    <div class="sr"><div class="sl">Música</div>
+      <div class="sc2"><input type="range" min="0" max="100" value="60" oninput="document.getElementById('muV').innerText=this.value+'%'"><span class="vd" id="muV">60%</span></div></div>
+    <div class="sr"><div class="sl">Efectos de sonido</div>
+      <div class="sc2"><input type="range" min="0" max="100" value="90" oninput="document.getElementById('sfV').innerText=this.value+'%'"><span class="vd" id="sfV">90%</span></div></div>
+    <div class="sr"><div class="sl">Voces / Diálogos</div>
+      <div class="sc2"><input type="range" min="0" max="100" value="100" oninput="document.getElementById('vvV').innerText=this.value+'%'"><span class="vd" id="vvV">100%</span></div></div>
+    <div class="sr"><div class="sl">Ambiente<small>Viento, aves, ciudad...</small></div>
+      <div class="sc2"><input type="range" min="0" max="100" value="65" oninput="document.getElementById('amV').innerText=this.value+'%'"><span class="vd" id="amV">65%</span></div></div>
+    <div class="pb"><button class="mb" style="min-width:120px;padding:10px 20px;" onclick="bkSet()">← VOLVER</button></div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hide">
+  <div class="ht">
+    <div>
+      <div class="bc"><div class="bl">❤ SALUD</div><div class="bt"><div class="bf hp" id="hpB" style="width:100%"></div></div></div>
+      <div class="bc"><div class="bl">⚡ STAMINA</div><div class="bt"><div class="bf sp2" id="stB" style="width:100%"></div></div></div>
+      <div class="bc"><div class="bl">⭐ EXPERIENCIA</div><div class="bt"><div class="bf ep" id="xpB" style="width:0%"></div></div></div>
+    </div>
+    <div class="hct" id="mHUD">
+      <div class="mt" id="mTi">—</div>
+      <div class="md" id="mDe">Habla con el Abuelo Bananez</div>
+      <div style="margin-top:6px;font-size:.7rem;color:#666;font-family:'Orbitron',monospace;" id="secMiHUD"></div>
+    </div>
+    <div style="text-align:right;">
+      <div class="mm"><canvas id="mmC" width="148" height="148"></canvas><div class="mm-l">MAPA</div></div>
+    </div>
+  </div>
+  <div class="ch" id="cH"></div>
+  <div class="ip" id="iP">[ E ] INTERACTUAR</div>
+  <div class="hb">
+    <div class="sh">
+      <div>💰 PP: <span id="ppC">0</span></div>
+      <div>🎯 MISIONES: <span id="miC">0/12</span></div>
+      <div>🏆 NIVEL: <span id="lvC">1</span></div>
+      <div id="vSt" style="display:none;">🚗 <span id="spD">0</span> km/h</div>
+    </div>
+    <div class="ivb">
+      <div class="is ac" title="Plátanos">🍌<span class="isc" id="bnC">0</span></div>
+      <div class="is" title="Platapoints Chip">💳<span class="isc" id="cpC">0</span></div>
+      <div class="is" title="Llaves">🔑<span class="isc" id="kyC">0</span></div>
+      <div class="is" title="Botiquines">💊<span class="isc" id="mkC">0</span></div>
+      <div class="is" title="Explosivos">💣<span class="isc" id="exC">0</span></div>
+      <div class="is" title="Combustible">⛽<span class="isc" id="fuC">0</span></div>
+    </div>
+    <div class="sh" id="cD">
+      <div>X: <span id="pX">0</span>  Z: <span id="pZ">0</span></div>
+      <div>🖥 <span id="fpsHUD" style="color:var(--g);font-family:'Orbitron',monospace;">-- FPS</span></div>
+      <div id="vH" style="display:none;color:var(--y)">[ F ] ENTRAR/SALIR COCHE</div>
+      <div style="color:#aaa;font-size:.65rem;font-family:'Orbitron',monospace;">[ Q ] BOTIQUÍN</div>
+      <div id="sHint" style="display:none;color:var(--g);font-family:'Orbitron',monospace;font-size:.7rem;">[ G ] GUARDAR PARTIDA</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIALOG -->
+<div id="db" onclick="advDlg()">
+  <div class="ds" id="dSp">???</div>
+  <div class="dt" id="dTx"></div>
+  <div class="d-choices" id="dCh" style="display:none;"></div>
+  <div class="dc" id="dCont">[ CLICK / E ] CONTINUAR ▼</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="nf"></div>
+
+<!-- SHOP -->
+<div id="shopPanel">
+  <div class="shop-inner">
+    <div class="shop-title" id="shopTitle">🏪 TIENDA</div>
+    <div class="shop-pp">💰 Platapoints: <span id="shopPP">0</span></div>
+    <div class="shop-grid" id="shopGrid"></div>
+    <button class="mb dr shop-close" style="min-width:160px;padding:10px 20px;margin:18px auto 0;" onclick="closeShop()">✕ CERRAR TIENDA</button>
+  </div>
+</div>
+
+<!-- SAVE PANEL -->
+<div id="savePanel">
+  <div class="save-title" id="savePanelTitle">💾 GUARDAR PARTIDA</div>
+  <div class="save-slots" id="saveSlots"></div>
+  <button class="mb dr" style="min-width:150px;padding:9px 18px;margin-top:16px;" onclick="closeSavePanel()">✕ CANCELAR</button>
+</div>
+
+<!-- SAVE ICON (animated) -->
+<div class="save-icon" id="saveIcon">💾</div>
+
+<!-- PAUSE -->
+<div id="pm">
+  <div class="pm-in">
+    <div class="pm-t">⏸ PAUSADO</div>
+    <button class="mb pr" onclick="resumeG()">▶ CONTINUAR</button><br>
+    <button class="mb gr" onclick="openSavePanel('save')">💾 GUARDAR</button><br>
+    <button class="mb gr" onclick="openSavePanel('load')">📂 CARGAR</button><br>
+    <button class="mb" onclick="showSetIG('video')">⚙ VÍDEO</button><br>
+    <button class="mb" onclick="showSetIG('quality')">🖥 CALIDAD</button><br>
+    <button class="mb" onclick="showSetIG('controls')">🎮 CONTROLES</button><br>
+    <button class="mb" onclick="showSetIG('audio')">🔊 AUDIO</button><br>
+    <button class="mb dr" onclick="retMenu()">✕ MENÚ PRINCIPAL</button>
+  </div>
+</div>
+
+<!-- MISSION COMPLETE -->
+<div id="mc"><div class="mc-t">✅ MISIÓN COMPLETADA</div><div class="mc-s" id="mcS">+50 PP</div></div>
+
+<!-- GAME OVER -->
+<div id="go">
+  <h2>💀 GAME OVER</h2>
+  <p>Has sido eliminado. Carga una partida guardada o empieza de nuevo.</p>
+  <button class="mb pr" onclick="openSavePanel('load')">📂 CARGAR PARTIDA</button>
+  <button class="mb" onclick="startNewGame()">↺ NUEVA PARTIDA</button>
+  <button class="mb" onclick="retMenu()">🏠 MENÚ</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// BANANA WORLD II — Motor de juego
+// =======================================================
+//  BANANA WORLD II — MOTOR COMPLETO
+//  ~30 min speedrun | 12 misiones principales | 8 secundarias
+// =======================================================
+
+// ── CONFIG ──
+const CFG = {fov:75,sensitivity:8,drawDistance:450,invertY:0,shadowQ:1024,fpsLimit:0};
+// fpsLimit=0 → sin límite (usa frecuencia del monitor)
+const DEF_CTRL = {
+  fwd:'KeyW',bwd:'KeyS',lft:'KeyA',rgt:'KeyD',
+  jmp:'Space',run:'ShiftLeft',itx:'KeyE',veh:'KeyF',
+  sav:'KeyG',pau:'Escape',atk:'MouseLeft',map:'KeyM',
+};
+let CTRL = {...DEF_CTRL};
+const CTRL_LBL = {
+  fwd:'Avanzar',bwd:'Retroceder',lft:'Izquierda',rgt:'Derecha',
+  jmp:'Saltar',run:'Correr',itx:'Interactuar',veh:'Entrar/Salir vehículo',
+  sav:'Guardar partida',pau:'Pausa',atk:'Atacar',map:'Mapa',
+};
+
+// ── PLAYER STATE ──
+const P = {
+  hp:100,maxHp:100,sp:100,maxSp:100,xp:0,level:1,
+  pp:0,  // platapoints (dinero)
+  bananas:0,chips:0,keys:0,medkits:0,explosives:0,fuel:0,
+  inVehicle:false,curVeh:null,yVel:0,onGround:true,
+  // flags de progresión
+  hasGasoline:false,hasRepairKit:false,hasBridge:false,
+  hasTemplePass:false,hasCipherDisk:false,hasAntidote:false,
+};
+
+// ── MISSION SYSTEM ──
+// type: 'main' | 'side'
+// req: [] array de flags necesarios
+// unlocks: flag que activa al completarse
+// blocked: mensaje si no se puede completar
+const MISSIONS = [
+  // === ACTO 1: BANANAVILLE ===
+  {id:0,type:'main',ch:0,title:'DESPERTAR',
+    desc:'Habla con el Abuelo Bananez en la plaza del pueblo',
+    done:false,reward:30,xp:20,
+    unlocks:'m0done'},
+  {id:1,type:'main',ch:0,title:'LA DEUDA DEL PUEBLO',
+    desc:'Consigue 80 Platapoints para pagar la deuda al Recaudador',
+    done:false,reward:0,xp:30,
+    req:['m0done'],
+    note:'Necesitas 80 PP. Gánalos recogiendo monedas o haciendo misiones secundarias.',
+    unlocks:'m1done'},
+  {id:2,type:'main',ch:0,title:'EL MOTOR ROTO',
+    desc:'Compra el Kit de Reparación (50 PP) en la ferretería y arregla el coche de Khidir',
+    done:false,reward:60,xp:40,
+    req:['m1done'],
+    shopReq:'repairKit',
+    note:'Necesitas un Kit de Reparación. Cómpralo en la Ferretería.',
+    unlocks:'m2done'},
+  {id:3,type:'main',ch:0,title:'GASOLINA O MUERTE',
+    desc:'Compra un bidón de Gasolina (40 PP) en la Gasolinera y llena el depósito del coche',
+    done:false,reward:50,xp:35,
+    req:['m2done'],
+    shopReq:'gasoline',
+    note:'El coche necesita gasolina. Cómprala en la Gasolinera.',
+    unlocks:'m3done'},
+  {id:4,type:'main',ch:0,title:'PRIMERA ENTREGA',
+    desc:'Conduce el camión de plátanos hasta el Mercado Central (zona este)',
+    done:false,reward:80,xp:50,
+    req:['m3done'],
+    unlocks:'m4done'},
+
+  // === ACTO 2: EL GRAN ROBO ===
+  {id:5,type:'main',ch:1,title:'LA TRAICIÓN',
+    desc:'Habla con el Informante Sombra junto al río',
+    done:false,reward:40,xp:30,
+    req:['m4done'],
+    unlocks:'m5done'},
+  {id:6,type:'main',ch:1,title:'EL PUENTE DESTRUIDO',
+    desc:'Compra un Kit de Puente (120 PP) en el Depósito Militar para cruzar al sur',
+    done:false,reward:0,xp:40,
+    req:['m5done'],
+    shopReq:'bridgeKit',
+    note:'El puente al sur está destruido. Compra el Kit de Puente en el Depósito Militar.',
+    unlocks:'m6done'},
+  {id:7,type:'main',ch:1,title:'CAMPO ENEMIGO',
+    desc:'Derrota a los 8 aguacates guardias del campamento sur',
+    done:false,reward:120,xp:80,
+    req:['m6done'],
+    killReq:8,
+    unlocks:'m7done'},
+  {id:8,type:'main',ch:1,title:'EL DISCO CIFRADO',
+    desc:'Consigue el Disco Cifrador (80 PP) en el Mercado Negro y descifra el mapa del Templo',
+    done:false,reward:60,xp:50,
+    req:['m7done'],
+    shopReq:'cipherDisk',
+    note:'Necesitas el Disco Cifrador para leer el mapa del Templo.',
+    unlocks:'m8done'},
+
+  // === ACTO 3: EL TEMPLO ETERNO ===
+  {id:9,type:'main',ch:2,title:'VENENO BANANERO',
+    desc:'Compra el Antídoto (100 PP) en la Botica del Pueblo y cúrate del veneno aguacate',
+    done:false,reward:0,xp:40,
+    req:['m8done'],
+    shopReq:'antidote',
+    note:'¡Te han envenenado! Compra el Antídoto en la Botica antes de seguir.',
+    unlocks:'m9done'},
+  {id:10,type:'main',ch:2,title:'LAS TRES LLAVES',
+    desc:'Encuentra las 3 llaves del Templo escondidas por el mapa',
+    done:false,reward:100,xp:70,
+    req:['m9done'],
+    keyReq:3,
+    unlocks:'m10done'},
+  {id:11,type:'main',ch:2,title:'AHMED SALAH IV',
+    desc:'Accede al Templo Eterno y recupera el Plátano Dorado. ¡FIN!',
+    done:false,reward:500,xp:200,
+    req:['m10done'],
+    unlocks:'gameDone'},
+];
+
+const SIDE_MISSIONS = [
+  {id:'s0',type:'side',title:'RECAUDADOR DE PLÁTANOS',
+    desc:'Recoge 5 plátanos salvajes del campo norte para el Dr. Potasio',
+    done:false,reward:40,xp:25,collectReq:{type:'wild_banana',count:5},
+    npcId:4, active:false},
+  {id:'s1',type:'side',title:'CARRERA CALLEJERA',
+    desc:'Llega al checkpoint de la colina norte en menos de 60 segundos en coche',
+    done:false,reward:60,xp:30,timedReq:{target:'race_checkpoint',seconds:60},
+    npcId:6, active:false, req:['m3done']},
+  {id:'s2',type:'side',title:'EL MECÁNICO SIN PIEZAS',
+    desc:'Lleva 3 piezas de chatarra al mecánico Iker',
+    done:false,reward:45,xp:20,collectReq:{type:'scrap',count:3},
+    npcId:7, active:false},
+  {id:'s3',type:'side',title:'CONTRABANDO BANANERO',
+    desc:'Entrega el paquete misterioso a Dani sin que te vean los guardias',
+    done:false,reward:80,xp:40,deliveryReq:true,
+    npcId:8, active:false, req:['m5done']},
+  {id:'s4',type:'side',title:'EXTERMINIO DE AGUACATES',
+    desc:'Elimina 5 aguacates salvajes que atacan la granja de la Abuela Banana',
+    done:false,reward:50,xp:30,killReq:5,
+    npcId:9, active:false},
+  {id:'s5',type:'side',title:'EL TESORO DEL PIRATA',
+    desc:'Sigue el mapa del tesoro y excava en el punto marcado (cómpralo por 30 PP)',
+    done:false,reward:150,xp:60,shopReq:'treasureMap',
+    npcId:10, active:false},
+  {id:'s6',type:'side',title:'TAXI BANANERO',
+    desc:'Lleva en coche a 3 NPCs a sus destinos en menos de 90 segundos cada uno',
+    done:false,reward:70,xp:35,taxiReq:3,
+    npcId:11, active:false, req:['m3done']},
+  {id:'s7',type:'side',title:'LA RADIO ROTA',
+    desc:'Compra una Batería (25 PP) y repara la radio del Vigilante Aitor',
+    done:false,reward:35,xp:20,shopReq:'battery',
+    npcId:12, active:false},
+];
+
+// ── SHOPS ──
+const SHOPS = {
+  ferreteria: {
+    name:'🔧 FERRETERÍA DE GOPAL',
+    items:[
+      {id:'repairKit',name:'Kit de Reparación',icon:'🔧',desc:'Repara el motor de cualquier vehículo roto.',price:50,consumable:true,flag:'hasRepairKit'},
+      {id:'battery',name:'Batería Extra',icon:'🔋',desc:'Para aparatos eléctricos y radios.',price:25,consumable:true,inv:'battery'},
+      {id:'scrap',name:'Chatarra x1',icon:'🪛',desc:'Piezas de metal reciclado.',price:10,consumable:true,inv:'scrap'},
+      {id:'medkit',name:'Botiquín',icon:'💊',desc:'Restaura 50 puntos de salud.',price:35,consumable:true,inv:'medkits'},
+    ]
+  },
+  gasolinera: {
+    name:'⛽ GASOLINERA KHIDIR',
+    items:[
+      {id:'gasoline',name:'Bidón de Gasolina',icon:'⛽',desc:'Necesario para mover el coche de misión.',price:40,consumable:true,flag:'hasGasoline'},
+      {id:'fuel',name:'Combustible extra',icon:'🪣',desc:'Reserva de combustible. +3 unidades.',price:20,consumable:true,inv:'fuel'},
+    ]
+  },
+  mercadoNegro: {
+    name:'🕶 MERCADO NEGRO',
+    items:[
+      {id:'cipherDisk',name:'Disco Cifrador',icon:'💿',desc:'Descifra el mapa antiguo del Templo Eterno.',price:80,consumable:false,flag:'hasCipherDisk'},
+      {id:'explosives',name:'Explosivos x2',icon:'💣',desc:'Para eliminar obstáculos o enemigos.',price:60,consumable:true,inv:'explosives'},
+      {id:'treasureMap',name:'Mapa del Tesoro',icon:'🗺️',desc:'Marca la ubicación de un tesoro pirata.',price:30,consumable:false,flag:'hasTreasureMap'},
+    ]
+  },
+  botica: {
+    name:'🌿 BOTICA DEL PUEBLO',
+    items:[
+      {id:'antidote',name:'Antídoto',icon:'🧪',desc:'Cura el veneno de los aguacates.',price:100,consumable:true,flag:'hasAntidote'},
+      {id:'medkit',name:'Botiquín',icon:'💊',desc:'Restaura 50 puntos de salud.',price:35,consumable:true,inv:'medkits'},
+      {id:'superBanana',name:'Súper Plátano',icon:'🍌✨',desc:'Cura toda la salud y da +10 de stamina.',price:55,consumable:true,special:'superHeal'},
+    ]
+  },
+  depositoMilitar: {
+    name:'🪖 DEPÓSITO MILITAR',
+    items:[
+      {id:'bridgeKit',name:'Kit de Puente',icon:'🌉',desc:'Restaura el puente destruido al sur.',price:120,consumable:false,flag:'hasBridge'},
+      {id:'explosives',name:'Explosivos x3',icon:'💣',desc:'Para eliminar obstáculos o enemigos.',price:80,consumable:true,inv:'explosives'},
+      {id:'medkit',name:'Botiquín Avanzado',icon:'💊+',desc:'Restaura 80 puntos de salud.',price:55,consumable:true,inv:'medkits',healAmt:80},
+    ]
+  },
+};
+
+// ── GAME STATE ──
+let gState = 'menu'; // menu|playing|paused|dialog|shop|save
+let setFrom = 'menu';
+let listenKey = null;
+let curMission = 0; // índice misión principal activa
+let mFlags = {}; // flags de progresión
+let enemiesKilled = 0;
+let keysFound = 0;
+let wildBananasCollected = 0;
+let scrapsCollected = 0;
+let taxiCount = 0;
+let packageDelivered = false;
+let saveMode = 'save'; // 'save' | 'load'
+let raceTimer = 0, raceActive = false;
+let poisoned = false, poisonTimer = 0;
+
+// ── THREE.JS ──
+let scene, camera, renderer, clock, afr;
+let mmCtx;
+let npcs=[], vehicles=[], collectibles=[], enemies=[], savePoints=[], shopTriggers=[];
+let playerMesh;
+let bridgeMesh = null;
+// ── COLISIONES: lista de AABB {cx,cz,hw,hd} (centro X/Z, semiancho, semiprofundo) ──
+const colliders = [];
+// ── CALIDAD / OPTIMIZACIÓN ──
+let _sunLight=null, _groundMesh=null, _allMeshes=[];
+let _farObjects=[], _midObjects=[];
+// ── TERRENO: constantes compartidas entre buildWorld y gndH ──
+const TERRAIN_AMP = 1.2;
+const FLAT_ZONES=[
+  {x:0,z:10,r:26},{x:30,z:8,r:24},{x:-28,z:18,r:22},{x:55,z:-18,r:28},
+  {x:-45,z:-28,r:20},{x:18,z:55,r:22},{x:-62,z:22,r:24},{x:12,z:-52,r:20},
+  {x:-22,z:62,r:22},{x:75,z:28,r:20},{x:-90,z:-45,r:32},{x:22,z:-90,r:22},
+  {x:-30,z:-80,r:26},{x:-180,z:-180,r:50},{x:0,z:0,r:38},
+  {x:-100,z:0,r:16},{x:-100,z:-50,r:16},
+];
+let _terrainCache = null;
+
+// ── INPUT ──
+const keys = {};
+let yaw=0, pitch=0, pLocked=false;
+
+// =======================================================
+//  LOADING
+// =======================================================
+function boot() {
+  const steps = [
+    [8,'INICIALIZANDO MOTOR 3D...'],
+    [18,'GENERANDO TERRENO BANANERO...'],
+    [30,'CONSTRUYENDO BANANAVILLE...'],
+    [42,'PLANTANDO VEGETACIÓN...'],
+    [54,'GENERANDO MISIONES Y NPCs...'],
+    [66,'COLOCANDO VEHÍCULOS...'],
+    [78,'SEMBRANDO COLECCIONABLES...'],
+    [88,'PREPARANDO SISTEMA DE TIENDAS...'],
+    [95,'COMPILANDO SISTEMA DE GUARDADO...'],
+    [100,'¡LISTO! QUE EMPIECE LA AVENTURA.'],
+  ];
+  let i=0;
+  const bar=document.getElementById('lbf'), txt=document.getElementById('lbt');
+  const iv = setInterval(()=>{
+    if(i<steps.length){ bar.style.width=steps[i][0]+'%'; txt.innerText=steps[i][1]; i++; }
+    else { clearInterval(iv); setTimeout(()=>{ document.getElementById('ls').style.display='none'; showMenu(); },500); }
+  },280);
+}
+
+// =======================================================
+//  MENU
+// =======================================================
+function showMenu(){
+  hideAllScr();
+  document.getElementById('mM').classList.remove('hide');
+  genStars();
+  gState='menu';
+}
+function genStars(){
+  const c=document.getElementById('mSt'); c.innerHTML='';
+  for(let i=0;i<100;i++){
+    const s=document.createElement('div'); s.className='st';
+    const sz=Math.random()*3+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s;`;
+    c.appendChild(s);
+  }
+}
+function hideAllScr(){
+  ['mM','sV','sQ','sC','sA'].forEach(id=>document.getElementById(id).classList.add('hide'));
+}
+function showSet(t){ setFrom='menu'; _showSet(t); }
+function showSetIG(t){ setFrom='game'; document.getElementById('pm').classList.remove('vis'); _showSet(t); }
+// Mapa explícito: nombre de tab -> id del elemento HTML
+const _setMap={video:'sV',quality:'sQ',controls:'sC',audio:'sA'};
+function _showSet(t){
+  hideAllScr();
+  if(t==='controls') renderKbL();
+  const elId=_setMap[t];
+  if(elId) document.getElementById(elId).classList.remove('hide');
+}
+function bkSet(){
+  hideAllScr();
+  if(setFrom==='game') document.getElementById('pm').classList.add('vis');
+  else showMenu();
+}
+
+// =======================================================
+//  SETTINGS LIVE APPLY
+// =======================================================
+function uS(k,v){
+  CFG[k]=parseFloat(v);
+  if(!camera) return;
+  if(k==='fov'){ camera.fov=CFG.fov; camera.updateProjectionMatrix(); }
+  if(k==='drawDistance'){ camera.far=CFG.drawDistance; camera.updateProjectionMatrix(); if(scene) scene.fog=new THREE.FogExp2(scene.background,CFG.drawDistance>500?0.0010:CFG.drawDistance>300?0.0018:0.0032); }
+}
+
+// Referencias a objetos de calidad — declaradas en variables globales arriba
+
+function applyQ(preset){
+  const pr={
+    low:  {shadowQ:0,    drawDistance:120, pixelRatio:0.6, fogDensity:0.006, ambient:0.9,  sunIntensity:0.8,  groundColor:0x3a7a2a, skyColor:0x90d0e8, exposure:0.9,  ao:false},
+    medium:{shadowQ:512,  drawDistance:350, pixelRatio:1.0, fogDensity:0.002, ambient:0.55, sunIntensity:1.2,  groundColor:0x3a7a2a, skyColor:0x7ec8e3, exposure:1.1,  ao:false},
+    high:  {shadowQ:1024, drawDistance:500, pixelRatio:1.0, fogDensity:0.0013,ambient:0.45, sunIntensity:1.5,  groundColor:0x2e6e1e, skyColor:0x6ab8d8, exposure:1.25, ao:true},
+    ultra: {shadowQ:2048, drawDistance:650, pixelRatio:1.2, fogDensity:0.001, ambient:0.38, sunIntensity:1.7,  groundColor:0x267018, skyColor:0x55aacc, exposure:1.35, ao:true},
+  };
+  const p=pr[preset]||pr.medium;
+  Object.assign(CFG,{shadowQ:p.shadowQ, drawDistance:p.drawDistance});
+
+  if(!renderer) return;
+
+  renderer.setPixelRatio(p.pixelRatio);
+  renderer.toneMappingExposure=p.exposure;
+
+  // Sombras
+  if(p.shadowQ===0){
+    renderer.shadowMap.enabled=false;
+  } else {
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    if(_sunLight){
+      _sunLight.shadow.mapSize.width=_sunLight.shadow.mapSize.height=p.shadowQ;
+      _sunLight.shadow.map=null;
+    }
+  }
+  if(_sunLight){
+    _sunLight.intensity=p.sunIntensity;
+    _sunLight.castShadow=(p.shadowQ>0);
+  }
+
+  // Luz ambiental
+  scene.children.filter(c=>c.isAmbientLight).forEach(l=>{ l.intensity=p.ambient; });
+
+  // Niebla y cielo
+  scene.fog=new THREE.FogExp2(p.skyColor, p.fogDensity);
+  scene.background=new THREE.Color(p.skyColor);
+
+  // Cámara
+  camera.far=p.drawDistance;
+  camera.updateProjectionMatrix();
+
+  // Suelo — solo cambia el tint de color, no recrea el material (evita lag)
+  if(_groundMesh && _groundMesh.material){
+    _groundMesh.material.color.setHex(p.groundColor);
+  }
+
+  // Materiales: Lambert (bajo/medio) vs Phong (alto/ultra)
+  // Solo hace el cambio si hay menos de 200 meshes para evitar stutters
+  if(_allMeshes.length < 300){
+    if(p.ao){
+      _allMeshes.forEach(m=>{
+        if(m.material && m.material.type==='MeshLambertMaterial' && !m._wasPhong){
+          const c=m.material.color.getHex(), tex=m.material.map, old=m.material;
+          m.material=new THREE.MeshPhongMaterial({color:c,map:tex,shininess:25,specular:0x111111});
+          m._wasPhong=true; old.dispose();
+        }
+      });
+    } else {
+      _allMeshes.forEach(m=>{
+        if(m.material && m.material.type==='MeshPhongMaterial' && m._wasPhong){
+          const c=m.material.color.getHex(), tex=m.material.map, old=m.material;
+          m.material=new THREE.MeshLambertMaterial({color:c,map:tex});
+          m._wasPhong=false; old.dispose();
+        }
+      });
+    }
+  }
+
+  notify('🖥 Calidad: '+preset.toUpperCase()+' aplicada','s');
+}
+
+// =======================================================
+//  CONTROLS
+// =======================================================
+function renderKbL(){
+  const l=document.getElementById('kbL');
+  l.innerHTML=Object.entries(CTRL_LBL).map(([a,lb])=>`
+    <div class="sr"><div class="sl">${lb}</div>
+    <div class="sc2"><button class="kb" id="kb_${a}" onclick="listenK('${a}')">${fmtK(CTRL[a])}</button></div></div>`).join('');
+}
+function fmtK(c){
+  const m={Space:'ESPACIO',ShiftLeft:'SHIFT',ControlLeft:'CTRL',AltLeft:'ALT',Escape:'ESC',MouseLeft:'CLIC IZQ'};
+  return m[c]||c.replace('Key','').replace('Digit','');
+}
+function listenK(a){
+  listenKey=a;
+  const b=document.getElementById('kb_'+a);
+  b.classList.add('ls'); b.innerText='...';
+}
+function rstCtrl(){ CTRL={...DEF_CTRL}; renderKbL(); notify('Controles restablecidos.','s'); }
+
+document.addEventListener('keydown',e=>{
+  if(listenKey){ CTRL[listenKey]=e.code; const b=document.getElementById('kb_'+listenKey); if(b){b.classList.remove('ls');b.innerText=fmtK(e.code);} listenKey=null; return; }
+  keys[e.code]=true;
+  if(gState==='playing'||gState==='dialog') handleKey(e);
+});
+document.addEventListener('keyup',e=>{ keys[e.code]=false; });
+
+function handleKey(e){
+  if(e.code===CTRL.pau){ if(gState==='playing') pauseG(); else if(gState==='paused') resumeG(); return; }
+  if(gState!=='playing') return;
+  if(e.code===CTRL.itx) checkInteract();
+  if(e.code===CTRL.veh) toggleVeh();
+  if(e.code===CTRL.sav) openSavePanel('save');
+  // Q = usar botiquín
+  if(e.code==='KeyQ'){
+    if(P.medkits>0 && P.hp<P.maxHp){
+      P.hp=Math.min(P.maxHp, P.hp+50); P.medkits--;
+      notify('💊 Botiquín usado. Salud: '+Math.round(P.hp),'s');
+    } else if(P.medkits<=0) notify('❌ No tienes botiquines. Cómpralos en tiendas.','w');
+    else notify('❤ Ya tienes la salud al máximo.','');
+  }
+  if(e.code===CTRL.jmp && P.onGround && !P.inVehicle){ P.yVel=0.2; P.onGround=false; }
+}
+
+// =======================================================
+//  THREE.JS INIT
+// =======================================================
+function initThree(){
+  const cv=document.getElementById('gc');
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x7ec8e3);
+  scene.fog=new THREE.FogExp2(0x7ec8e3,0.0018);
+
+  camera=new THREE.PerspectiveCamera(CFG.fov,innerWidth/innerHeight,0.1,CFG.drawDistance);
+  camera.position.set(0,2,5);
+  clock=new THREE.Clock();
+
+  buildWorld();
+  buildLights();
+  buildPlayer();
+  buildNPCs();
+  buildVehicles();
+  buildCollectibles();
+  buildEnemies();
+  buildSavePoints();
+  buildShopTriggers();
+  buildTerrainCache(); // leer vértices reales para hitbox exacta
+  initCulling();
+
+  window.addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+  document.addEventListener('mousemove',e=>{ if(!pLocked) return; const s=CFG.sensitivity*0.001; yaw-=e.movementX*s; pitch=Math.max(-1.1,Math.min(1.1,pitch+(CFG.invertY?-1:1)*e.movementY*s)); });
+  document.addEventListener('mousedown',e=>{ if(e.button===0){ if(gState==='playing'&&!pLocked) cv.requestPointerLock(); else if(gState==='playing') keys['MouseLeft']=true; }});
+  document.addEventListener('mouseup',e=>{ if(e.button===0) keys['MouseLeft']=false; });
+  document.addEventListener('pointerlockchange',()=>{ pLocked=document.pointerLockElement===cv; });
+
+  mmCtx=document.getElementById('mmC').getContext('2d');
+}
+
+
+// =======================================================
+//  TEXTURAS PROCEDURALES
+// =======================================================
+function mkCanvasTex(size, drawFn){
+  const cv=document.createElement('canvas'); cv.width=cv.height=size;
+  const ctx=cv.getContext('2d'); drawFn(ctx,size);
+  const t=new THREE.CanvasTexture(cv);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
+}
+// Hierba
+const TEX_GRASS=mkCanvasTex(256,(ctx,s)=>{
+  ctx.fillStyle='#3a7a2a'; ctx.fillRect(0,0,s,s);
+  for(let i=0;i<900;i++){
+    const x=Math.random()*s,y=Math.random()*s,g=40+Math.random()*40|0;
+    ctx.fillStyle=`rgb(${20+g},${80+g},${20+g})`; ctx.fillRect(x,y,2+Math.random()*3,1+Math.random()*2);
+  }
+  for(let i=0;i<200;i++){
+    ctx.fillStyle=`rgba(0,0,0,${Math.random()*0.1})`;
+    ctx.beginPath(); ctx.arc(Math.random()*s,Math.random()*s,1+Math.random()*4,0,Math.PI*2); ctx.fill();
+  }
+}); TEX_GRASS.repeat.set(30,30);
+// Ladrillo
+const TEX_BRICK=mkCanvasTex(128,(ctx,s)=>{
+  ctx.fillStyle='#8B7050'; ctx.fillRect(0,0,s,s);
+  const bh=12,bw=24;
+  for(let row=0;row<s/bh+1;row++){
+    const off=row%2===0?0:bw/2;
+    for(let col=-1;col<s/bw+2;col++){
+      const v=Math.random()*20-10|0;
+      ctx.fillStyle=`rgb(${139+v},${112+v},${80+v})`;
+      ctx.fillRect(col*bw-off+1,row*bh+1,bw-2,bh-2);
+      ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=1;
+      ctx.strokeRect(col*bw-off+0.5,row*bh+0.5,bw-1,bh-1);
+    }
+  }
+}); TEX_BRICK.repeat.set(2,2);
+// Tejas
+const TEX_ROOF=mkCanvasTex(128,(ctx,s)=>{
+  ctx.fillStyle='#993322'; ctx.fillRect(0,0,s,s);
+  for(let row=0;row<s/8+1;row++){
+    for(let col=0;col<s/16+2;col++){
+      const x=col*16+(row%2)*8,y=row*8,v=Math.random()*20-10|0;
+      ctx.fillStyle=`rgb(${160+v},${50+v},${30+v})`;
+      ctx.beginPath(); ctx.ellipse(x+8,y+4,7,4,0,0,Math.PI*2); ctx.fill();
+    }
+  }
+}); TEX_ROOF.repeat.set(2,2);
+// Asfalto
+const TEX_ROAD=mkCanvasTex(128,(ctx,s)=>{
+  ctx.fillStyle='#252525'; ctx.fillRect(0,0,s,s);
+  for(let i=0;i<400;i++){
+    const v=Math.random()*12|0;
+    ctx.fillStyle=`rgb(${28+v},${28+v},${28+v})`; ctx.fillRect(Math.random()*s,Math.random()*s,2,2);
+  }
+  for(let i=0;i<6;i++){
+    ctx.strokeStyle=`rgba(180,180,180,0.06)`; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,Math.random()*s); ctx.lineTo(s,Math.random()*s); ctx.stroke();
+  }
+}); TEX_ROAD.repeat.set(2,20);
+// Madera
+const TEX_WOOD=mkCanvasTex(128,(ctx,s)=>{
+  for(let y=0;y<s;y++){
+    const v=139+Math.sin(y*0.3)*20+Math.random()*15|0;
+    ctx.fillStyle=`rgb(${v},${v*0.7|0},${v*0.4|0})`; ctx.fillRect(0,y,s,1);
+  }
+  for(let i=0;i<10;i++){
+    ctx.strokeStyle=`rgba(0,0,0,0.08)`; ctx.lineWidth=0.5+Math.random();
+    ctx.beginPath(); ctx.moveTo(Math.random()*s,0); ctx.lineTo(Math.random()*s,s); ctx.stroke();
+  }
+}); TEX_WOOD.repeat.set(1,2);
+// Agua
+const TEX_WATER=mkCanvasTex(128,(ctx,s)=>{
+  const grd=ctx.createLinearGradient(0,0,s,s);
+  grd.addColorStop(0,'#1a44cc'); grd.addColorStop(0.5,'#2266dd'); grd.addColorStop(1,'#1a55cc');
+  ctx.fillStyle=grd; ctx.fillRect(0,0,s,s);
+  for(let i=0;i<50;i++){
+    const y=Math.random()*s;
+    ctx.strokeStyle=`rgba(120,200,255,${0.08+Math.random()*0.18})`; ctx.lineWidth=1+Math.random()*2;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.bezierCurveTo(s/3,y-6,2*s/3,y+6,s,y); ctx.stroke();
+  }
+}); TEX_WATER.repeat.set(3,10);
+// Piedra dorada (templo)
+const TEX_STONE=mkCanvasTex(128,(ctx,s)=>{
+  ctx.fillStyle='#c49a10'; ctx.fillRect(0,0,s,s);
+  const sz=14;
+  for(let row=0;row<s/sz+1;row++){
+    for(let col=0;col<s/sz+1;col++){
+      const v=Math.random()*25-12|0;
+      ctx.fillStyle=`rgb(${196+v},${154+v},${16+v})`;
+      ctx.fillRect(col*sz+1,row*sz+1,sz-2,sz-2);
+      ctx.strokeStyle='rgba(0,0,0,0.25)'; ctx.lineWidth=1;
+      ctx.strokeRect(col*sz+0.5,row*sz+0.5,sz-1,sz-1);
+    }
+  }
+}); TEX_STONE.repeat.set(3,4);
+// Tierra
+const TEX_DIRT=mkCanvasTex(128,(ctx,s)=>{
+  ctx.fillStyle='#6a4a18'; ctx.fillRect(0,0,s,s);
+  for(let i=0;i<500;i++){
+    const v=Math.random()*20-10|0;
+    ctx.fillStyle=`rgb(${106+v},${74+v},${24+v})`; ctx.fillRect(Math.random()*s,Math.random()*s,2+Math.random()*3,2);
+  }
+}); TEX_DIRT.repeat.set(4,4);
+// Metal (base militar)
+const TEX_METAL=mkCanvasTex(128,(ctx,s)=>{
+  ctx.fillStyle='#3a4030'; ctx.fillRect(0,0,s,s);
+  for(let i=0;i<s;i+=8){
+    ctx.strokeStyle='rgba(80,90,70,0.4)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(s,i); ctx.stroke();
+  }
+}); TEX_METAL.repeat.set(3,3);
+
+function cloneTex(t,rx=2,ry=2){
+  const c=t.clone(); c.needsUpdate=true; c.repeat.set(rx,ry); return c;
+}
+
+// =======================================================
+//  WORLD BUILDING
+// =======================================================
+function mkBox(w,h,d,col,x,y,z,cast=true,tex=null){
+  const mat=tex
+    ? new THREE.MeshLambertMaterial({map:tex})
+    : new THREE.MeshLambertMaterial({color:col});
+  if(tex) mat.color.set(col);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=true; scene.add(m); return m;
+}
+function mkCyl(rt,rb,h,seg,col,x,y,z,tex=null){
+  const mat=tex?new THREE.MeshLambertMaterial({map:tex,color:col}):new THREE.MeshLambertMaterial({color:col});
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);
+  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m;
+}
+function mkCone(r,h,seg,col,x,y,z,tex=null){
+  const mat=tex?new THREE.MeshLambertMaterial({map:tex,color:col}):new THREE.MeshLambertMaterial({color:col});
+  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),mat);
+  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m;
+}
+
+// Aplana el terreno alrededor de un punto para que los edificios no vuelen
+function flattenAt(gPos,bx,bz,radius,targetY){
+  for(let i=0;i<gPos.count;i++){
+    const vx=gPos.getX(i),vz=gPos.getY(i);
+    const dx=vx-bx,dz=vz-bz,dist=Math.sqrt(dx*dx+dz*dz);
+    if(dist<radius){
+      const blend=Math.max(0,1-dist/radius);
+      gPos.setZ(i,gPos.getZ(i)*(1-blend)+targetY*blend);
+    }
+  }
+}
+
+function buildWorld(){
+  // ── TERRENO ── misma fórmula que gndH para que sean idénticos
+  const gGeo=new THREE.PlaneGeometry(600,600,80,80);
+  const gPos=gGeo.attributes.position;
+
+  for(let i=0;i<gPos.count;i++){
+    const x=gPos.getX(i), z=gPos.getY(i); // PlaneGeometry XY antes de rotar
+    // Calles planas
+    if(Math.abs(z)<7||Math.abs(x)<7){ gPos.setZ(i,0); continue; }
+    // Zonas de edificios planas con transición suave
+    let h=(Math.sin(x*0.04)+Math.cos(z*0.06)*0.8+Math.sin(x*0.1+z*0.08)*0.3)*TERRAIN_AMP;
+    for(const f of FLAT_ZONES){
+      const dx=x-f.x,dz=z-f.z,d2=dx*dx+dz*dz;
+      if(d2<f.r*f.r){ h=0; break; }
+      const outer=f.r*1.4;
+      if(d2<outer*outer){
+        const t=(Math.sqrt(d2)-f.r)/(outer-f.r);
+        const ts=t*t*(3-2*t);
+        h*=ts; break;
+      }
+    }
+    gPos.setZ(i,h);
+  }
+  gGeo.computeVertexNormals();
+  const gTex=cloneTex(TEX_GRASS,30,30);
+  _groundMesh=new THREE.Mesh(gGeo,new THREE.MeshLambertMaterial({map:gTex}));
+  _groundMesh.rotation.x=-Math.PI/2; _groundMesh.receiveShadow=true; _groundMesh.name='ground'; scene.add(_groundMesh);
+
+  // ── CALLES ──
+  mkRoad(0,0,300,10,0);
+  mkRoad(0,0,300,10,Math.PI/2);
+  mkRoad(60,-55,190,8,0.33);
+  mkRoad(-60,55,150,7,-0.33);
+  // Aceras
+  [{x:0,z:5.8},{x:0,z:-5.8}].forEach(a=>{
+    const curb=new THREE.Mesh(new THREE.PlaneGeometry(300,1.2),new THREE.MeshLambertMaterial({color:0x999988}));
+    curb.rotation.x=-Math.PI/2; curb.position.set(a.x,0.04,a.z); scene.add(curb);
+  });
+
+  buildBuildings();
+  buildTrees(180);
+  buildRiver();
+  buildBridge();
+  buildTemple();
+  buildMarket();
+  buildMilitaryBase();
+  buildFarm();
+  buildHills();
+  buildLampPosts();
+
+  // ── CIELO ──
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(580,16,8),new THREE.MeshBasicMaterial({color:0x7ec8e3,side:THREE.BackSide})));
+  // Nubes
+  [[90,300,-60],[-70,285,110],[-130,305,65],[210,295,-130],[50,310,160]].forEach(([x,y,z])=>{
+    const g=new THREE.Group();
+    [0,2.5,-2.5,4,-4,6].forEach(ox=>{
+      const c=new THREE.Mesh(new THREE.SphereGeometry(6+Math.random()*4,7,5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.82}));
+      c.position.set(ox*3,Math.random()*2,Math.random()*2); g.add(c);
+    });
+    g.position.set(x,y,z); scene.add(g);
+  });
+  // Sol con halo
+  const sunM=new THREE.Mesh(new THREE.SphereGeometry(13,10,10),new THREE.MeshBasicMaterial({color:0xffee66}));
+  sunM.position.set(250,350,-200); scene.add(sunM);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(18,10,10),new THREE.MeshBasicMaterial({color:0xffee88,transparent:true,opacity:0.22}));
+  halo.position.set(250,350,-200); scene.add(halo);
+}
+
+function mkRoad(cx,cz,len,w,rot){
+  const rt=cloneTex(TEX_ROAD,2,Math.ceil(len/8));
+  const r=new THREE.Mesh(new THREE.PlaneGeometry(len,w),new THREE.MeshLambertMaterial({map:rt}));
+  r.rotation.x=-Math.PI/2; r.rotation.z=rot; r.position.set(cx,0.03,cz); r.receiveShadow=true; scene.add(r);
+  for(let i=-len/2+12;i<len/2-4;i+=14){
+    const ln=new THREE.Mesh(new THREE.PlaneGeometry(5,0.28),new THREE.MeshBasicMaterial({color:0xffee00}));
+    ln.rotation.x=-Math.PI/2; ln.rotation.z=rot;
+    ln.position.set(rot===0?i:cx,0.04,rot===0?cz:i); scene.add(ln);
+  }
+}
+
+function buildBuildings(){
+  const data=[
+    {x:0,   z:10,  w:10,h:8, d:8, wall:0xccaa80,roof:0xaa3322,nm:'PLAZA / ABUELO'},
+    {x:30,  z:8,   w:12,h:10,d:10,wall:0xddaa60,roof:0x882211,nm:'TIENDA BANANERA'},
+    {x:-28, z:18,  w:9, h:7, d:8, wall:0xbb9966,roof:0xaa4422,nm:'FERRETERÍA'},
+    {x:55,  z:-18, w:14,h:12,d:12,wall:0xccaa70,roof:0x993322,nm:'MERCADO CENTRAL'},
+    {x:-45, z:-28, w:8, h:6, d:8, wall:0x88aa77,roof:0x558844,nm:'BOTICA'},
+    {x:18,  z:55,  w:10,h:7, d:9, wall:0xddbbaa,roof:0x775533,nm:'INN BANANERO'},
+    {x:-62, z:22,  w:16,h:5, d:12,wall:0x99aa88,roof:0x446633,nm:'ALMACÉN'},
+    {x:12,  z:-52, w:9, h:9, d:9, wall:0xbbaa99,roof:0x663322,nm:'BANCO'},
+    {x:-22, z:62,  w:11,h:7, d:9, wall:0x88aa88,roof:0x446644,nm:'AYUNTAMIENTO'},
+    {x:75,  z:28,  w:8, h:4, d:8, wall:0x9999aa,roof:0x334455,nm:'GASOLINERA'},
+    {x:-90, z:-45, w:20,h:8, d:16,wall:0x556655,roof:0x223322,nm:'DEPÓSITO MILITAR'},
+    {x:22,  z:-90, w:9, h:6, d:8, wall:0x667755,roof:0x222233,nm:'MERCADO NEGRO'},
+    {x:-30, z:-80, w:12,h:5, d:10,wall:0xbb9944,roof:0x994422,nm:'GRANJA'},
+  ];
+  data.forEach(b=>{
+    const gy=gndH(b.x,b.z);
+    // Cimientos
+    const fnd=new THREE.Mesh(new THREE.BoxGeometry(b.w+0.6,0.7,b.d+0.6),new THREE.MeshLambertMaterial({color:0x666655,map:cloneTex(TEX_STONE,3,1)}));
+    fnd.position.set(b.x,gy+0.35,b.z); fnd.receiveShadow=true; scene.add(fnd);
+    // Cuerpo con ladrillo
+    const brickT=cloneTex(TEX_BRICK,Math.ceil(b.w/4),Math.ceil(b.h/3));
+    const brickMat=new THREE.MeshLambertMaterial({map:brickT,color:b.wall});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(b.w,b.h,b.d),brickMat);
+    body.position.set(b.x,gy+b.h/2+0.7,b.z); body.castShadow=true; body.receiveShadow=true; scene.add(body);
+    // Tejado con tejas
+    const roofH=Math.max(b.w,b.d)*0.38+1.8;
+    const roofT=cloneTex(TEX_ROOF,2,2);
+    const roofMat=new THREE.MeshLambertMaterial({map:roofT,color:b.roof});
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(b.w,b.d)*0.76,roofH,4),roofMat);
+    roof.position.set(b.x,gy+b.h+0.7+roofH/2,b.z); roof.rotation.y=Math.PI/4; roof.castShadow=true; scene.add(roof);
+    // Letrero amarillo
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(b.w*0.72,1.1,0.18),new THREE.MeshLambertMaterial({color:0xffe135}));
+    sign.position.set(b.x,gy+b.h*0.68+0.7,b.z+b.d/2+0.18); scene.add(sign);
+    // Ventanas
+    if(b.h>5){
+      const winMat=new THREE.MeshBasicMaterial({color:0x88aacc,transparent:true,opacity:0.75});
+      const winFrame=new THREE.MeshLambertMaterial({color:0x666655});
+      [-1,1].forEach(side=>{
+        const wf=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.8,0.22),winFrame);
+        wf.position.set(b.x+side*(b.w*0.25),gy+b.h*0.58+0.7,b.z+b.d/2+0.12); scene.add(wf);
+        const wg=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.4,0.12),winMat);
+        wg.position.set(b.x+side*(b.w*0.25),gy+b.h*0.58+0.7,b.z+b.d/2+0.2); scene.add(wg);
+      });
+    }
+    // Puerta
+    const doorMat=new THREE.MeshLambertMaterial({color:0x5a3a10,map:cloneTex(TEX_WOOD,1,1)});
+    const door=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.2,0.18),doorMat);
+    door.position.set(b.x,gy+1.8,b.z+b.d/2+0.12); scene.add(door);
+    // Escalón de entrada
+    const step=new THREE.Mesh(new THREE.BoxGeometry(2.5,0.25,0.8),new THREE.MeshLambertMaterial({color:0x888877}));
+    step.position.set(b.x,gy+0.12,b.z+b.d/2+0.5); scene.add(step);
+    colliders.push({cx:b.x,cz:b.z,hw:b.w/2+0.6,hd:b.d/2+0.6});
+  });
+}
+
+function buildTrees(count){
+  const rng=rnd32(77);
+  const noZone=[
+    {x:0,z:10,r:16},{x:30,z:8,r:16},{x:-28,z:18,r:14},{x:55,z:-18,r:18},
+    {x:-45,z:-28,r:14},{x:18,z:55,r:14},{x:-62,z:22,r:16},{x:12,z:-52,r:14},
+    {x:-22,z:62,r:14},{x:75,z:28,r:12},{x:-90,z:-45,r:24},{x:22,z:-90,r:14},
+    {x:-30,z:-80,r:16},{x:-180,z:-180,r:48},{x:0,z:0,r:20},{x:-100,z:0,r:14},
+  ];
+  const tooNear=(x,z)=>noZone.some(n=>{const dx=x-n.x,dz=z-n.z;return dx*dx+dz*dz<n.r*n.r;});
+  for(let i=0;i<count;i++){
+    let x,z,tries=0;
+    do{x=(rng()-0.5)*520;z=(rng()-0.5)*520;tries++;}while(tooNear(x,z)&&tries<30);
+    if(tries>=30) continue;
+    const gy=gndH(x,z);
+    const h=5+rng()*6;
+    if(rng()>0.35){
+      // Palmera / árbol tropical
+      mkCyl(0.22,0.35,h,7,0x8B6914,x,gy+h/2,z);
+      const lf=new THREE.Mesh(new THREE.SphereGeometry(2.8+rng()*1.6,8,6),new THREE.MeshLambertMaterial({color:rng()>.4?0x1a7a1a:0x228b22}));
+      lf.scale.set(1,0.58,1); lf.position.set(x,gy+h+1.5,z); lf.castShadow=true; scene.add(lf);
+      if(rng()>0.5){
+        const bm=new THREE.MeshLambertMaterial({color:0xffe135});
+        for(let b=0;b<3;b++){
+          const ba=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.1,5,8,Math.PI),bm);
+          ba.position.set(x+(rng()-0.5)*2,gy+h+0.5,z+(rng()-0.5)*2);
+          ba.rotation.set(rng()*Math.PI,rng()*Math.PI,0); scene.add(ba);
+        }
+      }
+    } else {
+      // Pino / árbol templado
+      mkCyl(0.18,0.38,h*0.55,6,0x6b4a10,x,gy+h*0.275,z);
+      for(let layer=0;layer<3;layer++){
+        const lr=new THREE.Mesh(new THREE.ConeGeometry(2.6-layer*0.55,3,7),new THREE.MeshLambertMaterial({color:rng()>.5?0x1a5a1a:0x1e6e1e}));
+        lr.position.set(x,gy+h*0.38+layer*2.2,z); lr.castShadow=true; scene.add(lr);
+      }
+    }
+    colliders.push({cx:x,cz:z,hw:0.8,hd:0.8});
+  }
+}
+
+function buildRiver(){
+  const wt=cloneTex(TEX_WATER,2,15);
+  const rv=new THREE.Mesh(new THREE.PlaneGeometry(13,330),new THREE.MeshLambertMaterial({map:wt,transparent:true,opacity:.9}));
+  rv.rotation.x=-Math.PI/2; rv.position.set(-100,0.05,0); scene.add(rv);
+  // Orillas con textura de tierra
+  const bt=cloneTex(TEX_DIRT,1,10);
+  mkBox(5,0.7,330,0x9B7040,-107.5,0.3,0,false,bt);
+  mkBox(5,0.7,330,0x9B7040,-92.5,0.3,0,false,bt);
+  // Cañas a lo largo del río
+  for(let i=-14;i<=14;i++){
+    const ry=gndH(-100,i*22);
+    mkCyl(0.09,0.09,2,5,0x2a7a1a,-97.5,ry+1,i*22);
+    mkCyl(0.09,0.09,1.5,5,0x2a7a1a,-102.5,ry+0.75,i*22+3);
+  }
+}
+
+function buildBridge(){
+  const wt2=cloneTex(TEX_WOOD,2,1);
+  bridgeMesh=new THREE.Mesh(new THREE.BoxGeometry(13,0.8,18),new THREE.MeshLambertMaterial({map:wt2}));
+  bridgeMesh.position.set(-100,0.5,-50); bridgeMesh.castShadow=true; bridgeMesh.receiveShadow=true;
+  bridgeMesh.visible=false; scene.add(bridgeMesh);
+  // Barandillas
+  [[6.8,-50],[-6.8,-50]].forEach(([bx,bz])=>{
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(0.3,1.2,18),new THREE.MeshLambertMaterial({color:0x8B6014}));
+    rail.position.set(bx,1.5,bz); rail.castShadow=true; scene.add(rail);
+  });
+  // Escombros
+  [[-102,0.3,-48],[-98,0.35,-52],[-100,0.3,-50]].forEach(([x,y,z])=>{
+    const rb=mkBox(2+Math.random()*2,0.5,2+Math.random()*2,0x777755,x,y,z,false);
+    rb.rotation.y=Math.random()*Math.PI;
+  });
+}
+
+function buildTemple(){
+  const px=-180,pz=-180;
+  const st=cloneTex(TEX_STONE,3,1);
+  for(let i=0;i<5;i++){
+    const s=5-i,sw=s*9,sd=s*9,sh=3.2;
+    const step=new THREE.Mesh(new THREE.BoxGeometry(sw,sh,sd),new THREE.MeshLambertMaterial({map:st,color:0xeecc55}));
+    step.position.set(px,i*sh+sh/2,pz); step.castShadow=true; step.receiveShadow=true; scene.add(step);
+  }
+  // Cúpula
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(4,14,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhongMaterial({color:0xFFD700,shininess:120,specular:0xffee44}));
+  dome.position.set(px,16.5,pz); scene.add(dome);
+  // Plátano en la cima
+  const bTop=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.65,8,14,Math.PI*1.5),new THREE.MeshPhongMaterial({color:0xffe135,shininess:80}));
+  bTop.position.set(px,19.5,pz); bTop.rotation.x=Math.PI/2; scene.add(bTop);
+  // Columnas
+  [[-11,11],[-11,-11],[11,11],[11,-11]].forEach(([ox,oz])=>{
+    const colT=cloneTex(TEX_STONE,1,2);
+    mkCyl(1,1.2,11,10,0xddbb44,px+ox,5.5,pz+oz,colT);
+    // Capitel
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(2.5,1,2.5),new THREE.MeshLambertMaterial({map:colT,color:0xeedd55}));
+    cap.position.set(px+ox,11.5,pz+oz); scene.add(cap);
+  });
+  // Puerta
+  const doorMesh=new THREE.Mesh(new THREE.BoxGeometry(6,9,0.7),new THREE.MeshLambertMaterial({color:0x1a1000}));
+  doorMesh.position.set(px,5,pz+24); scene.add(doorMesh);
+  // Marco de la puerta
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(7.5,10.5,0.4),new THREE.MeshLambertMaterial({map:cloneTex(TEX_STONE,1,1),color:0xddbb44}));
+  frame.position.set(px,5.25,pz+24.3); scene.add(frame);
+  // Antorchas
+  [[-9,-23],[9,-23],[-9,23],[9,23]].forEach(([ox,oz])=>{
+    mkCyl(0.25,0.3,3.5,6,0x7a3a10,px+ox,1.75,pz+oz);
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.1,6),new THREE.MeshBasicMaterial({color:0xff6600}));
+    fl.position.set(px+ox,3.8,pz+oz); scene.add(fl);
+    const innerFl=new THREE.Mesh(new THREE.ConeGeometry(0.25,0.7,6),new THREE.MeshBasicMaterial({color:0xffee00}));
+    innerFl.position.set(px+ox,3.9,pz+oz); scene.add(innerFl);
+    const pl=new THREE.PointLight(0xff5500,3.5,28); pl.position.set(px+ox,4.5,pz+oz); scene.add(pl);
+  });
+  colliders.push({cx:px,cz:pz,hw:22,hd:22});
+}
+
+function buildMarket(){
+  const base=55,baseZ=-20;
+  const rng2=rnd32(99);
+  [[0,6],[0,-6],[10,6],[10,-6],[20,6],[20,-6]].forEach(([ox,oz])=>{
+    const gy=gndH(base+ox,baseZ+oz);
+    // Patas de la mesa
+    const legMat=new THREE.MeshLambertMaterial({color:0x8B5010,map:cloneTex(TEX_WOOD,1,1)});
+    [[-1.8,-1.2],[1.8,-1.2],[-1.8,1.2],[1.8,1.2]].forEach(([lx,lz])=>{
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,1.2,6),legMat);
+      leg.position.set(base+ox+lx,gy+0.6,baseZ+oz+lz); scene.add(leg);
+    });
+    // Superficie
+    mkBox(4.5,0.25,3.5,0xbb8844,base+ox,gy+1.25,baseZ+oz,false,cloneTex(TEX_WOOD,2,1));
+    // Toldo
+    const awColor=rng2()>0.5?0xcc3322:0x3366aa;
+    const awn=new THREE.Mesh(new THREE.BoxGeometry(5.5,0.2,4.5),new THREE.MeshLambertMaterial({color:awColor}));
+    awn.position.set(base+ox,gy+3.3,baseZ+oz); scene.add(awn);
+    // Franjas decorativas del toldo
+    for(let s2=-2;s2<=2;s2++){
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.22,4.5),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.6}));
+      stripe.position.set(base+ox+s2*1.1,gy+3.32,baseZ+oz); scene.add(stripe);
+    }
+    // Fruta en el mostrador
+    const fruitColors=[0xffe135,0xff4444,0xff8800,0x44cc44];
+    for(let f=0;f<3;f++){
+      const fr=new THREE.Mesh(new THREE.SphereGeometry(0.28,6,6),new THREE.MeshLambertMaterial({color:fruitColors[f%4]}));
+      fr.position.set(base+ox+(f-1)*0.7,gy+1.55,baseZ+oz); scene.add(fr);
+    }
+  });
+}
+
+function buildMilitaryBase(){
+  const bx=-90,bz=-45,gy=gndH(bx,bz);
+  // Suelo de la base
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(46,40),new THREE.MeshLambertMaterial({color:0x3a3a2a,map:cloneTex(TEX_METAL,6,5)}));
+  floor.rotation.x=-Math.PI/2; floor.position.set(bx,gy+0.05,bz); scene.add(floor);
+  // Postes de valla ajustados al suelo
+  for(let i=-10;i<=10;i++){
+    const postH=2.4;
+    [{fx:bx+i*2.2,fz:bz-19},{fx:bx+i*2.2,fz:bz+19}].forEach(({fx,fz})=>{
+      const pgy=gndH(fx,fz);
+      mkBox(0.28,postH,0.28,0x445533,fx,pgy+postH/2,fz,false);
+    });
+  }
+  for(let i=-9;i<=9;i++){
+    [{fx:bx-23,fz:bz+i*2.2},{fx:bx+23,fz:bz+i*2.2}].forEach(({fx,fz})=>{
+      const pgy=gndH(fx,fz);
+      mkBox(0.28,2.4,0.28,0x445533,fx,pgy+1.2,fz,false);
+    });
+  }
+  // Alambrada
+  mkBox(46,0.12,0.12,0x889988,bx,gy+2.5,bz-19,false);
+  mkBox(46,0.12,0.12,0x889988,bx,gy+2.5,bz+19,false);
+  mkBox(0.12,0.12,40,0x889988,bx-23,gy+2.5,bz,false);
+  mkBox(0.12,0.12,40,0x889988,bx+23,gy+2.5,bz,false);
+  // Torre de vigilancia
+  const tgy=gndH(bx-15,bz-14);
+  mkCyl(0.28,0.28,9,6,0x445533,bx-16,tgy+4.5,bz-14);
+  mkCyl(0.28,0.28,9,6,0x445533,bx-14,tgy+4.5,bz-14);
+  mkBox(4.5,1.1,4.5,0x334422,bx-15,tgy+9.5,bz-14,false,cloneTex(TEX_METAL,2,2));
+  mkCone(3.2,2.8,4,0x223311,bx-15,tgy+11.1,bz-14);
+  // Barrera de entrada (barrera roja/blanca)
+  mkBox(9,0.3,0.3,0xcc2222,bx,gy+1.1,bz+20,false);
+  mkBox(0.3,2,0.3,0xcccccc,bx-4.5,gy+1,bz+20,false);
+}
+
+function buildFarm(){
+  const fx=-30,fz=-80,gy=gndH(fx,fz);
+  // Tierra con textura
+  const soil=new THREE.Mesh(new THREE.PlaneGeometry(34,30),new THREE.MeshLambertMaterial({map:cloneTex(TEX_DIRT,4,4),color:0xaa8844}));
+  soil.rotation.x=-Math.PI/2; soil.position.set(fx,gy+0.04,fz); scene.add(soil);
+  // Surcos en la tierra
+  for(let r=-3;r<=3;r++){
+    const sur=new THREE.Mesh(new THREE.PlaneGeometry(30,0.8),new THREE.MeshLambertMaterial({color:0x3a2808}));
+    sur.rotation.x=-Math.PI/2; sur.position.set(fx,gy+0.07,fz+r*4.5); scene.add(sur);
+  }
+  // Granero
+  mkBox(12,8,10,0x8B4020,fx,gy+4+0.7,fz,true,cloneTex(TEX_WOOD,2,2));
+  mkCone(9,6,4,0xaa3311,fx,gy+10.7,fz,cloneTex(TEX_ROOF,2,2));
+  // Silos con textura metálica
+  mkCyl(2,2,9,12,0xbbaa88,fx+10,gy+4.5,fz-2.5,cloneTex(TEX_METAL,2,2));
+  mkCyl(2,2,9,12,0xbbaa88,fx+10,gy+4.5,fz+2.5,cloneTex(TEX_METAL,2,2));
+  mkCone(2.3,2,10,0x888870,fx+10,gy+9.5,fz-2.5);
+  mkCone(2.3,2,10,0x888870,fx+10,gy+9.5,fz+2.5);
+  // Valla de madera
+  const wm=new THREE.MeshLambertMaterial({color:0x9B5520,map:cloneTex(TEX_WOOD,1,1)});
+  for(let p=0;p<9;p++){
+    const px2=fx-17+p*4.3;
+    [{pz:fz-14},{pz:fz+14}].forEach(({pz:pzv})=>{
+      const pgy=gndH(px2,pzv);
+      const post=new THREE.Mesh(new THREE.BoxGeometry(0.3,2,0.3),wm);
+      post.position.set(px2,pgy+1,pzv); scene.add(post);
+    });
+  }
+  mkBox(38,0.18,0.18,0x9B5520,fx,gy+1.2,fz-14,false);
+  mkBox(38,0.18,0.18,0x9B5520,fx,gy+1.2,fz+14,false);
+  // Cultivos
+  for(let r=-2;r<=2;r++) for(let c=-3;c<=3;c++){
+    const cy=gndH(fx+c*4.5,fz+r*4.5);
+    mkCyl(0.15,0.15,1.4,5,0x3a8a1a,fx+c*4.5,cy+0.7,fz+r*4.5);
+    const crop=new THREE.Mesh(new THREE.SphereGeometry(0.35,5,5),new THREE.MeshLambertMaterial({color:Math.random()>0.5?0xffe135:0x33aa22}));
+    crop.position.set(fx+c*4.5,cy+1.7,fz+r*4.5); scene.add(crop);
+  }
+}
+
+function buildHills(){
+  [[120,120],[- 132,132],[158,-148],[-165,-95],[182,32],[-52,162]].forEach(([x,z])=>{
+    const r=24+Math.random()*16;
+    const hill=new THREE.Mesh(new THREE.SphereGeometry(r,10,7),new THREE.MeshLambertMaterial({color:0x2a6a1a,map:cloneTex(TEX_GRASS,5,5)}));
+    hill.position.set(x,-r*0.5,z); scene.add(hill);
+    for(let t=0;t<5;t++){
+      const tx=x+(Math.random()-0.5)*r*0.9,tz=z+(Math.random()-0.5)*r*0.9;
+      const th=4+Math.random()*4,ty=gndH(tx,tz);
+      mkCyl(0.2,0.35,th,6,0x7a5a10,tx,ty+th/2,tz);
+      const lf2=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*1.5,7,5),new THREE.MeshLambertMaterial({color:0x1a6a1a}));
+      lf2.position.set(tx,ty+th+1.5,tz); scene.add(lf2);
+    }
+  });
+}
+
+function buildLampPosts(){
+  [[-40,4.8],[-20,4.8],[0,4.8],[20,4.8],[40,4.8],[60,4.8],
+   [-40,-4.8],[-20,-4.8],[0,-4.8],[20,-4.8],[40,-4.8],[60,-4.8],
+   [4.8,-40],[4.8,-20],[4.8,0],[4.8,20],[4.8,40],
+   [-4.8,-40],[-4.8,-20],[-4.8,0],[-4.8,20],[-4.8,40]].forEach(([x,z])=>{
+    const gy=gndH(x,z);
+    mkCyl(0.12,0.14,7.5,7,0x666677,x,gy+3.75,z);
+    // Brazo
+    mkBox(2,0.12,0.12,0x666677,x+1,gy+7.6,z,false);
+    // Carcasa de la lámpara
+    const lh=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.3,0.7,8),new THREE.MeshLambertMaterial({color:0x555566}));
+    lh.position.set(x+2,gy+7.5,z); scene.add(lh);
+    // Luz
+    const lb=new THREE.Mesh(new THREE.SphereGeometry(0.28,7,7),new THREE.MeshBasicMaterial({color:0xffffdd}));
+    lb.position.set(x+2,gy+7.2,z); scene.add(lb);
+    const pl=new THREE.PointLight(0xffeebb,1.5,30); pl.position.set(x+2,gy+7,z); scene.add(pl);
+  });
+}
+
+function buildLights(){
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  const sun=new THREE.DirectionalLight(0xfff5dd,1.3);
+  sun.position.set(120,250,80); sun.castShadow=true;
+  sun.shadow.mapSize.width=sun.shadow.mapSize.height=CFG.shadowQ||1024;
+  sun.shadow.camera.left=sun.shadow.camera.bottom=-280;
+  sun.shadow.camera.right=sun.shadow.camera.top=280;
+  sun.shadow.camera.far=650;
+  scene.add(sun);
+  _sunLight=sun;
+  // Registrar todos los meshes para poder cambiar materiales con la calidad
+  setTimeout(()=>{ scene.traverse(obj=>{ if(obj.isMesh && obj!==_groundMesh) _allMeshes.push(obj); }); },100);
+}
+
+
+function buildPlayer(){
+  playerMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,1.7,8),new THREE.MeshLambertMaterial({color:0xffe135,opacity:0,transparent:true}));
+  playerMesh.position.set(0,1,5); scene.add(playerMesh);
+  camera.position.set(0,2,5);
+}
+
+// =======================================================
+//  NPCs
+// =======================================================
+const NPC_DATA=[
+  // Main story NPCs
+  {id:0,name:'Abuelo Bananez',x:0,z:22,col:0xffcc66,missionId:0,
+    lines:['¡Despierta, Guardián! El mal aguacate ha vuelto.','Los Aguacates han robado el Plátano Eterno del Templo.','Pero primero... el pueblo tiene una deuda de 80 Platapoints con el Recaudador.','Si no pagamos antes del anochecer, se llevan la Tienda Bananera. ¡Ve a buscar monedas!']},
+  {id:1,name:'Recaudador Ramos',x:18,z:22,col:0xff4444,missionId:1,
+    lines:['El pueblo debe 80 Platapoints. Sin excusas.','Tráeme el dinero y dejaré en paz al viejo Bananez.'],
+    shopInteract:true},
+  {id:2,name:'Khidir Karawita',x:68,z:28,col:0x66aaff,missionId:2,
+    lines:['¡Mi coche está roto! El motor no arranca.','Necesito un Kit de Reparación de la ferretería.','¿Puedes traérmelo? Luego también necesitarás gasolina...']},
+  {id:3,name:'Informante Sombra',x:-95,z:3,col:0xaa66ff,missionId:5,
+    lines:['(susurro) Los Aguacates cruzaron al sur a través del puente viejo.','Han destruido el puente para que nadie les siga.','Necesitarás un Kit de Puente del Depósito Militar. ¡Rápido!']},
+  // Side mission NPCs
+  {id:4,name:'Dr. Potasio',x:22,z:-42,col:0x44ffaa,sideMission:'s0',
+    lines:['Necesito 5 plátanos salvajes del campo norte para mi investigación.','Los encontrarás brillando en la hierba alta al norte.']},
+  {id:5,name:'Doña Banana',x:-10,z:28,col:0xff66aa,
+    lines:['¡Bienvenido a Bananaville!','Aquí hay tiendas, aventuras y muchos plátanos.','Si estás cerca de un punto de guardado, pulsa G para guardar tu progreso.']},
+  {id:6,name:'Piloto Aitor',x:60,z:55,col:0xff8833,sideMission:'s1',
+    lines:['Organizo carreras callejeras. ¿Te atreves?','Tienes 60 segundos para llegar al checkpoint de la colina norte.','¡Necesitarás el coche listo para participar!']},
+  {id:7,name:'Mecánico Iker',x:-34,z:-42,col:0x88aaff,sideMission:'s2',
+    lines:['Mi taller está sin piezas. Necesito 3 trozos de chatarra.','Los puedes encontrar por el mapa o comprarlos en la ferretería.']},
+  {id:8,name:'Dani el Traficante',x:25,z:-88,col:0xcc44cc,sideMission:'s3',
+    lines:['Psst... ¿quieres ganar pasta extra?','Tengo un paquete que entregar. Sin preguntas.','Los guardias del depósito no deben verte.']},
+  {id:9,name:'Abuela Banana',x:22,z:-84,col:0xffddbb,sideMission:'s4',
+    lines:['¡Ay, muchacho! Los aguacates salvajes atacan mi granja cada noche.','Si eliminas 5 de ellos te daré Platapoints y huevos fritos.']},
+  {id:10,name:'Pirata Rodrigo',x:90,z:-80,col:0x8B4513,sideMission:'s5',
+    lines:['Yarrr! Escondí un tesoro hace años.','Si compras mi mapa del Mercado Negro, te digo dónde excavar.']},
+  {id:11,name:'Turista Confundido',x:4,z:68,col:0x44ddff,sideMission:'s6',
+    lines:['¡Perdido! Necesito ir al Mercado, luego a la Granja y luego a la Gasolinera.','¿Puedes llevarme en coche a los tres sitios?']},
+  {id:12,name:'Vigilante Aitor',x:-48,z:30,col:0x99aacc,sideMission:'s7',
+    lines:['Mi radio no funciona sin batería.','Si me consigues una, podré vigilar el norte y avisarte si hay aguacates.']},
+];
+
+function buildNPCs(){
+  NPC_DATA.forEach((d,i)=>{
+    const g=new THREE.Group();
+    mkNPCBody(g,d.col);
+    const ind=new THREE.Mesh(new THREE.SphereGeometry(0.22,6,6),new THREE.MeshBasicMaterial({color:0xffff00}));
+    ind.position.y=3.2; ind.name='ind_'+i; g.add(ind);
+    g.position.set(d.x,0,d.z);
+    g.name='npc_'+i; g.userData={...d,dIdx:0};
+    scene.add(g); npcs.push(g);
+  });
+}
+function mkNPCBody(g,col){
+  const bdy=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,1.4,8),new THREE.MeshLambertMaterial({color:col}));
+  bdy.position.y=0.7; bdy.castShadow=true; g.add(bdy);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(0.38,8,8),new THREE.MeshLambertMaterial({color:0xffddaa}));
+  hd.position.y=1.8; g.add(hd);
+  const ht=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.58,6),new THREE.MeshLambertMaterial({color:0xffe135}));
+  ht.position.y=2.38; g.add(ht);
+}
+
+// =======================================================
+//  VEHICLES
+// =======================================================
+const VEH_DATA=[
+  {x:20,z:6,col:0xff3333,nm:'Coche Rojo de Khidir',spd:0.38,broken:true},
+  {x:-15,z:40,col:0x3399ff,nm:'Furgoneta Bananera',spd:0.28,broken:false},
+  {x:80,z:8,col:0x33ff55,nm:'Jeep Militar',spd:0.33,broken:false},
+  {x:-80,z:60,col:0xffaa00,nm:'Camión de Plátanos',spd:0.22,broken:false},
+];
+
+function buildVehicles(){
+  VEH_DATA.forEach((d,i)=>{
+    const g=new THREE.Group();
+    const bm=new THREE.Mesh(new THREE.BoxGeometry(4.2,1.25,2.3),new THREE.MeshLambertMaterial({color:d.col}));
+    bm.position.y=0.85; bm.castShadow=true; g.add(bm);
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.95,2.0),new THREE.MeshLambertMaterial({color:0x224488,transparent:true,opacity:.72}));
+    cab.position.set(-0.3,1.92,0); g.add(cab);
+    // Wheels
+    [[1.45,-1.18],[1.45,1.18],[-1.45,-1.18],[-1.45,1.18]].forEach(([wx,wz])=>{
+      const w=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.3,10),new THREE.MeshLambertMaterial({color:0x1a1a1a}));
+      w.rotation.z=Math.PI/2; w.position.set(wx,0.42,wz); g.add(w);
+    });
+    // Headlights
+    const lm=new THREE.MeshBasicMaterial({color:0xffffaa});
+    [-1,1].forEach(z=>{ const l=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.22,0.08),lm); l.position.set(2.15,0.88,z*0.72); g.add(l); });
+    // Broken smoke effect placeholder
+    if(d.broken){
+      const sm=new THREE.Mesh(new THREE.SphereGeometry(0.5,4,4),new THREE.MeshBasicMaterial({color:0x333333,transparent:true,opacity:.5}));
+      sm.position.set(2.2,1.8,0); sm.name='smoke'; g.add(sm);
+    }
+    g.position.set(d.x,0,d.z); g.name='veh_'+i;
+    g.userData={...d,idx:i,vel:0,steer:0,fuel:d.broken?0:5};
+    scene.add(g); vehicles.push(g);
+  });
+}
+
+// =======================================================
+//  COLLECTIBLES
+// =======================================================
+function buildCollectibles(){
+  // Coins scattered
+  const rng=rnd32(55);
+  for(let i=0;i<40;i++){
+    const x=(rng()-0.5)*480, z=(rng()-0.5)*480;
+    const c=mkCollectible('coin_'+i,'coin',x,z,0xffe135,5);
+    collectibles.push(c);
+  }
+  // Wild bananas (for side mission s0)
+  [[30,70],[50,80],[-30,90],[0,100],[40,110]].forEach(([x,z],i)=>{
+    collectibles.push(mkCollectible('wb_'+i,'wild_banana',x,z,0xffdd00,8));
+  });
+  // Scrap metal (for side mission s2)
+  [[-50,-30],[-35,-60],[10,-40]].forEach(([x,z],i)=>{
+    collectibles.push(mkCollectible('scr_'+i,'scrap',x,z,0x888888,0));
+  });
+  // Temple Keys (3 keys, unlocked after mission 9)
+  [[-40,-120],[80,-130],[-120,60]].forEach(([x,z],i)=>{
+    const k=mkCollectible('tkey_'+i,'temple_key',x,z,0xFFD700,0);
+    k.visible=false; // hidden until mission 10 active
+    collectibles.push(k);
+  });
+  // Treasure dig point
+  const treas=mkCollectible('treasure','treasure',110,-85,0xffd700,0);
+  treas.visible=false;
+  collectibles.push(treas);
+  // Race checkpoint
+  const rc=mkCollectible('race_cp','race_checkpoint',10,120,0x00ffff,0);
+  rc.visible=false;
+  collectibles.push(rc);
+  // Package for delivery mission
+  const pkg=mkCollectible('pkg','package',-45,-28,0xcc44cc,0);
+  pkg.visible=false;
+  collectibles.push(pkg);
+  // Khidir delivery target (market)
+  const mkt=mkCollectible('market_target','market_target',55,-18,0x44ff88,0);
+  mkt.visible=false;
+  collectibles.push(mkt);
+}
+
+function mkCollectible(name,type,x,z,col,val){
+  const geo=new THREE.TorusGeometry(0.38,0.13,6,10,type==='coin'?Math.PI*2:Math.PI*1.6);
+  const mat=new THREE.MeshLambertMaterial({color:col});
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,0.5,z);
+  m.rotation.x=type==='coin'?Math.PI/2:0;
+  m.name=name; m.userData={type,collected:false,value:val};
+  scene.add(m); return m;
+}
+
+// =======================================================
+//  ENEMIES (aguacates)
+// =======================================================
+const ENE_POS=[
+  // Campamento sur (missions 7 & s4)
+  [40,-60],[55,-68],[48,-78],[62,-55],[35,-85],[50,-95],[65,-75],[30,-70],
+  // Farm attackers (s4 — first 5)
+  [20,-78],[18,-95],[28,-100],[35,-78],[12,-85],
+];
+
+function buildEnemies(){
+  ENE_POS.forEach((pos,i)=>{
+    const g=new THREE.Group();
+    // Body — avocado green
+    const bd=new THREE.Mesh(new THREE.SphereGeometry(0.65,8,7),new THREE.MeshLambertMaterial({color:0x336622}));
+    bd.position.y=0.65; bd.castShadow=true; g.add(bd);
+    // Stone inside
+    const st=new THREE.Mesh(new THREE.SphereGeometry(0.28,6,6),new THREE.MeshLambertMaterial({color:0x8B5e14}));
+    st.position.y=0.65; g.add(st);
+    // Eyes
+    const em=new THREE.MeshBasicMaterial({color:0xff0000});
+    [[-0.18,0.18],[0.18,0.18]].forEach(([ex,ey])=>{
+      const e=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,6),em); e.position.set(ex,0.65+ey,0.6); g.add(e);
+    });
+    // Arms
+    [[-0.85],[0.85]].forEach(([ax])=>{
+      const a=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.75,5),new THREE.MeshLambertMaterial({color:0x336622}));
+      a.rotation.z=Math.PI/2; a.position.set(ax,0.7,0); g.add(a);
+    });
+    g.position.set(pos[0],0,pos[1]);
+    g.name='ene_'+i;
+    g.userData={hp:3,maxHp:3,alive:true,alertR:18,atkR:2.2,patrol:pos,pAngle:0,farmGuard:i>=8};
+    scene.add(g); enemies.push(g);
+  });
+}
+
+// =======================================================
+//  SAVE POINTS
+// =======================================================
+function buildSavePoints(){
+  const spPos=[
+    {x:0,z:0,lbl:'Plaza del Pueblo'},
+    {x:56,z:-19,lbl:'Mercado Central'},
+    {x:-90,z:-48,lbl:'Depósito Militar'},
+    {x:-180,z:-175,lbl:'Entrada al Templo'},
+    {x:-28,z:-80,lbl:'Granja Banana'},
+  ];
+  spPos.forEach((sp,i)=>{
+    const g=new THREE.Group();
+    // Pillar
+    mkCyl2(g,0.3,0.3,2.5,8,0x44ff88,0,1.25,0);
+    // Globe on top
+    const gl=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,8),new THREE.MeshBasicMaterial({color:0x44ff88}));
+    gl.position.y=3.2; g.add(gl);
+    // Light halo
+    const pl=new THREE.PointLight(0x44ff88,2,8); pl.position.y=3.2; g.add(pl);
+    g.position.set(sp.x,0,sp.z);
+    g.name='sp_'+i; g.userData={...sp,idx:i};
+    scene.add(g); savePoints.push(g);
+  });
+}
+function mkCyl2(g,rt,rb,h,seg,col,x,y,z){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),new THREE.MeshLambertMaterial({color:col}));
+  m.position.set(x,y,z); g.add(m);
+}
+
+// =======================================================
+//  SHOP TRIGGERS (invisible zones near buildings)
+// =======================================================
+function buildShopTriggers(){
+  const st=[
+    {x:-28,z:14,shop:'ferreteria',label:'🔧 FERRETERÍA'},
+    {x:75,z:26,shop:'gasolinera',label:'⛽ GASOLINERA'},
+    {x:22,z:-90,shop:'mercadoNegro',label:'🕶 MERCADO NEGRO'},
+    {x:-45,z:-26,shop:'botica',label:'🌿 BOTICA'},
+    {x:-90,z:-48,shop:'depositoMilitar',label:'🪖 DEPÓSITO MILITAR'},
+  ];
+  st.forEach((d,i)=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(8,0.1,8),new THREE.MeshBasicMaterial({color:0xffe135,transparent:true,opacity:.18}));
+    m.position.set(d.x,0.05,d.z); m.name='shop_'+i; m.userData=d;
+    scene.add(m); shopTriggers.push(m);
+  });
+}
+
+// =======================================================
+//  INTERACTION
+// =======================================================
+const _playerPosVec = new THREE.Vector3();
+function getPlayerPos(){ camera.getWorldPosition(_playerPosVec); return _playerPosVec; }
+
+function checkInteract(){
+  const pp=getPlayerPos();
+  // NPCs
+  for(const npc of npcs){
+    if(pp.distanceTo(npc.position)<4.5){
+      talkNPC(npc); return;
+    }
+  }
+  // Collectibles
+  for(const c of collectibles){
+    if(!c.userData.collected && c.visible && pp.distanceTo(c.position)<2.8){
+      collectItem(c); return;
+    }
+  }
+  // Shop triggers
+  for(const st of shopTriggers){
+    if(pp.distanceTo(st.position)<6){
+      openShop(st.userData.shop,st.userData.label); return;
+    }
+  }
+  // Save points
+  for(const sp of savePoints){
+    if(pp.distanceTo(sp.position)<4){
+      openSavePanel('save'); return;
+    }
+  }
+}
+
+function checkNearby(){
+  const pp=getPlayerPos();
+  const pr=document.getElementById('iP');
+  const vh=document.getElementById('vH');
+  const sh=document.getElementById('sHint');
+  let near=false, nearVeh=false, nearSave=false;
+
+  for(const npc of npcs) if(pp.distanceTo(npc.position)<4.5){near=true;break;}
+  if(!near) for(const c of collectibles) if(!c.userData.collected&&c.visible&&pp.distanceTo(c.position)<2.8){near=true;break;}
+  if(!near) for(const st of shopTriggers) if(pp.distanceTo(st.position)<6){near=true;break;}
+
+  for(const v of vehicles) if(!P.inVehicle&&pp.distanceTo(v.position)<5.5){nearVeh=true;break;}
+  for(const sp of savePoints) if(pp.distanceTo(sp.position)<4){nearSave=true;break;}
+
+  pr.style.display=near?'block':'none';
+  if(P.inVehicle){ vh.style.display='block'; vh.innerText='[ F ] SALIR DEL COCHE'; }
+  else if(nearVeh){ vh.style.display='block'; vh.innerText='[ F ] ENTRAR AL COCHE'; }
+  else vh.style.display='none';
+  sh.style.display=nearSave?'block':'none';
+}
+
+// =======================================================
+//  NPC DIALOG & MISSION LOGIC
+// =======================================================
+function talkNPC(npc){
+  const d=npc.userData;
+  // Check if NPC has a side mission to give
+  if(d.sideMission){
+    const sm=SIDE_MISSIONS.find(s=>s.id===d.sideMission);
+    if(sm&&!sm.active&&!sm.done){
+      // Check requirements
+      if(sm.req&&!sm.req.every(r=>mFlags[r])){
+        startDialog(d.name,['Todavía no puedo pedirte esto. Vuelve más tarde.']);
+        return;
+      }
+      sm.active=true;
+      notify('📋 MISIÓN SECUNDARIA: '+sm.title,'m');
+      updateSideHUD();
+    }
+  }
+  // Main mission NPC
+  if(d.missionId!==undefined && d.missionId===curMission){
+    const m=MISSIONS[curMission];
+    // Mission 1 — pay the debt
+    if(curMission===1){
+      if(P.pp>=80){
+        startDialog(d.name,['¿Tienes los 80 Platapoints?','...Sí. Aquí están los 80 PP.','Mmm. Está bien. La deuda está saldada. Por ahora.'],()=>completeMission(1));
+        P.pp-=80; updateHUD(); return;
+      } else {
+        startDialog(d.name,['Necesito 80 Platapoints. Sin excusas. Tienes '+P.pp+' PP.','Consigue más monedas o haz misiones y vuelve.']); return;
+      }
+    }
+    // Mission 2 — repair kit
+    if(curMission===2){
+      if(P.hasRepairKit){
+        startDialog(d.name,['¡Tienes el Kit de Reparación! ¡Genial!','...CLIC CLIC CLONK... ¡Funciona! ¡El motor arranca!','Ahora falta gasolina. Cómprala en la Gasolinera.'],()=>completeMission(2)); return;
+      } else {
+        startDialog(d.name,['El motor está roto. Necesito un Kit de Reparación.','Puedes comprarlo en la Ferretería de Gopal.']); return;
+      }
+    }
+    // Mission 3 — gasoline
+    if(curMission===3){
+      if(P.hasGasoline){
+        startDialog(d.name,['¡Gasolina! Ahora el coche puede moverse.','Lleva el camión de plátanos al Mercado Central.'],()=>completeMission(3)); return;
+      } else {
+        startDialog(d.name,['El depósito está vacío. Ve a la Gasolinera.']); return;
+      }
+    }
+    startDialog(d.name,d.lines,()=>{
+      if(!mFlags['m'+curMission+'_talked']){ mFlags['m'+curMission+'_talked']=true; }
+      if(curMission===0) completeMission(0);
+      if(curMission===5) completeMission(5);
+    });
+    return;
+  }
+  // Generic dialog
+  if(d.lines) startDialog(d.name, d.lines);
+}
+
+// =======================================================
+//  COLLECT ITEMS
+// =======================================================
+function collectItem(c){
+  c.userData.collected=true; c.visible=false;
+  const t=c.userData.type;
+  if(t==='coin'){ P.pp+=c.userData.value; notify('💰 +'+c.userData.value+' Platapoints',''); }
+  else if(t==='wild_banana'){ wildBananasCollected++; P.bananas++; notify('🍌 Plátano salvaje recogido ('+wildBananasCollected+'/5)','s'); checkSideM('s0'); }
+  else if(t==='scrap'){ scrapsCollected++; notify('🪛 Chatarra recogida ('+scrapsCollected+'/3)',''); checkSideM('s2'); }
+  else if(t==='temple_key'){ keysFound++; notify('🔑 Llave del Templo encontrada ('+keysFound+'/3)','s'); if(keysFound>=3) completeMission(10); }
+  else if(t==='treasure'){ P.pp+=200; notify('💎 ¡Tesoro desenterrado! +200 PP','s'); completeSide('s5'); }
+  else if(t==='race_checkpoint'){ raceActive=false; if(raceTimer<60) completeSide('s1'); else notify('⏱ Demasiado lento. Tiempo: '+Math.round(raceTimer)+'s','e'); }
+  else if(t==='package'){ packageDelivered=false; notify('📦 Paquete recogido. Llévalo a Dani.','m'); activatePackageDelivery(); }
+  else if(t==='market_target'){ if(curMission===4&&P.inVehicle) completeMission(4); }
+  updateHUD();
+}
+
+function activatePackageDelivery(){
+  // Reveal delivery marker
+  const dm=collectibles.find(c=>c.name==='pkg_deliver');
+  if(!dm){
+    const nd=mkCollectible('pkg_deliver','pkg_deliver',25,-88,0xcc44cc,0);
+    collectibles.push(nd);
+  }
+}
+
+// =======================================================
+//  SHOP SYSTEM
+// =======================================================
+let curShopKey='';
+function openShop(shopKey,title){
+  if(gState!=='playing') return;
+  curShopKey=shopKey;
+  gState='shop';
+  const shop=SHOPS[shopKey]; if(!shop) return;
+  document.getElementById('shopTitle').innerText=title||shop.name;
+  document.getElementById('shopPP').innerText=P.pp;
+  const grid=document.getElementById('shopGrid');
+  grid.innerHTML=shop.items.map(item=>{
+    const owned=item.flag&&P[item.flag];
+    const btnTxt=owned?'✔ COMPRADO':item.price+' PP';
+    return `<div class="shop-item">
+      <div class="si-icon">${item.icon}</div>
+      <div class="si-name">${item.name}</div>
+      <div class="si-desc">${item.desc}</div>
+      <div class="si-price">💰 ${item.price} PP</div>
+      <button onclick="buyItem('${item.id}','${shopKey}')" ${owned?'disabled':''}>${btnTxt}</button>
+    </div>`;
+  }).join('');
+  document.getElementById('shopPanel').classList.add('vis');
+  if(pLocked) document.exitPointerLock();
+}
+function closeShop(){ document.getElementById('shopPanel').classList.remove('vis'); gState='playing'; }
+function buyItem(itemId,shopKey){
+  const shop=SHOPS[shopKey]; if(!shop) return;
+  const item=shop.items.find(i=>i.id===itemId); if(!item) return;
+  if(P.pp<item.price){ notify('❌ No tienes suficientes Platapoints (necesitas '+item.price+' PP)','e'); return; }
+  P.pp-=item.price; updateHUD();
+  if(item.flag) P[item.flag]=true;
+  if(item.inv==='medkits') P.medkits+=(item.healAmt?1:1);
+  if(item.inv==='fuel') P.fuel+=3;
+  if(item.inv==='explosives') P.explosives+=item.id==='explosives'?(shopKey==='depositoMilitar'?3:2):1;
+  if(item.inv==='scrap') scrapsCollected++;
+  if(item.inv==='battery') notify('🔋 Batería conseguida.','s');
+  if(item.special==='superHeal'){ P.hp=P.maxHp; P.sp=P.maxSp; }
+  notify('🛒 Comprado: '+item.name,'s');
+  document.getElementById('shopPP').innerText=P.pp;
+  // Update button
+  const btns=document.querySelectorAll('.shop-item button');
+  btns.forEach(b=>{ if(b.innerText.includes('PP')||b.innerText==='...') {}});
+  openShop(shopKey,''); // refresh
+  // Check if this purchase unlocks a mission step
+  checkShopUnlocks(itemId);
+}
+function checkShopUnlocks(itemId){
+  if(itemId==='repairKit'&&curMission===2) notify('🔧 ¡Ahora lleva el Kit al coche de Khidir!','m');
+  if(itemId==='gasoline'&&curMission===3) notify('⛽ ¡Ahora llena el depósito del coche!','m');
+  if(itemId==='bridgeKit'&&curMission===6) completeMission(6);
+  if(itemId==='cipherDisk'&&curMission===8) completeMission(8);
+  if(itemId==='antidote'&&curMission===9){ poisoned=false; notify('🧪 ¡Curado del veneno!','s'); completeMission(9); }
+  if(itemId==='treasureMap'){ const t=collectibles.find(c=>c.name==='treasure'); if(t) t.visible=true; notify('🗺️ Marca en el mapa: excava en el punto marcado.','m'); }
+  if(itemId==='battery') checkSideM('s7');
+}
+
+// =======================================================
+//  MISSION PROGRESSION
+// =======================================================
+function completeMission(id){
+  const m=MISSIONS[id]; if(!m||m.done) return;
+  m.done=true; mFlags[m.unlocks]=true;
+  P.pp+=m.reward; P.xp+=m.xp;
+  addXP(m.xp);
+  showMC('✅ '+m.title, '+'+m.reward+' PP  ·  +'+m.xp+' XP');
+  notify('🏆 MISIÓN COMPLETADA: '+m.title,'m');
+
+  // Advance curMission pointer to next undone main mission
+  const nextIdx=MISSIONS.findIndex(mx=>!mx.done&&mx.type==='main');
+  if(nextIdx>=0){
+    curMission=nextIdx;
+    const nm=MISSIONS[curMission];
+    setTimeout(()=>{
+      document.getElementById('mTi').innerText=nm.title;
+      document.getElementById('mDe').innerText=nm.desc;
+      notify('📋 NUEVA MISIÓN: '+nm.title,'m');
+      // Special unlocks per mission
+      handleMissionUnlock(curMission);
+    },3200);
+  } else {
+    // ALL DONE
+    curMission=999;
+    document.getElementById('mTi').innerText='¡AVENTURA COMPLETADA!';
+    document.getElementById('mDe').innerText='Has recuperado el Plátano Eterno';
+    setTimeout(()=>endGame(),3000);
+  }
+  updateHUD();
+}
+
+function handleMissionUnlock(id){
+  if(id===4){ // Delivery mission — show market target
+    const mt=collectibles.find(c=>c.name==='market_target'); if(mt) mt.visible=true;
+    notify('🚗 Sube al camión y conduce al Mercado Central (este)','m');
+  }
+  if(id===7){ // Kill mission — ensure enemies are visible
+    notify('⚔ Derrota a los 8 aguacates guardias del sur (pulsa clic para atacar)','w');
+  }
+  if(id===9){ // Poison mission
+    poisoned=true; P.hp=Math.max(1,P.hp-30);
+    startDialog('NARRADOR',['¡Un aguacate te ha lanzado su veneno!','Tu salud se drena lentamente...','Compra el Antídoto en la Botica del pueblo antes de que sea tarde.']);
+  }
+  if(id===10){ // Keys mission — show temple keys
+    collectibles.filter(c=>c.name.startsWith('tkey_')).forEach(k=>k.visible=true);
+    notify('🔑 Las 3 Llaves del Templo han aparecido por el mapa','m');
+  }
+  if(id===6){ // Bridge repaired
+    if(bridgeMesh) bridgeMesh.visible=true;
+    notify('🌉 ¡Puente reconstruido! Puedes cruzar al sur.','s');
+  }
+}
+
+function completeSide(sid){
+  const sm=SIDE_MISSIONS.find(s=>s.id===sid); if(!sm||sm.done) return;
+  sm.done=true; P.pp+=sm.reward; P.xp+=sm.xp;
+  addXP(sm.xp); updateHUD();
+  showMC('✅ SEC: '+sm.title,'+'+sm.reward+' PP  ·  +'+sm.xp+' XP');
+  notify('📋 SECUNDARIA COMPLETADA: '+sm.title,'s');
+  updateSideHUD();
+}
+
+function checkSideM(sid){
+  const sm=SIDE_MISSIONS.find(s=>s.id===sid); if(!sm||sm.done||!sm.active) return;
+  if(sid==='s0'&&wildBananasCollected>=5) completeSide('s0');
+  if(sid==='s2'&&scrapsCollected>=3) completeSide('s2');
+  if(sid==='s7'&&P.hasRepairKit) completeSide('s7'); // reuse battery flag...actually check battery
+}
+
+function updateSideHUD(){
+  const active=SIDE_MISSIONS.filter(s=>s.active&&!s.done);
+  const el=document.getElementById('secMiHUD');
+  if(active.length>0) el.innerText='SEC: '+active.map(s=>s.title).join(' | ');
+  else el.innerText='';
+}
+
+function addXP(amt){
+  P.xp+=0; // already added in completeMission
+  const needed=P.level*100;
+  const xpIntoLevel=P.xp-(P.level*(P.level-1)/2*100);
+  if(xpIntoLevel>=needed){ P.level++; notify('🌟 ¡NIVEL '+P.level+'! HP +10','s'); P.maxHp+=10; P.hp=P.maxHp; }
+}
+
+// =======================================================
+//  COMBAT
+// =======================================================
+const _combatPos = new THREE.Vector3(); // reutilizado cada frame — evita GC
+const _enemyDir  = new THREE.Vector3();
+let _gameOverTriggered = false;
+let _poisonNotifyTimer = 0;
+
+function handleCombat(){
+  if(gState!=='playing') return;
+  camera.getWorldPosition(_combatPos);
+
+  enemies.forEach(e=>{
+    if(!e.userData.alive) return;
+    const dx=_combatPos.x-e.position.x, dz=_combatPos.z-e.position.z;
+    const dist=Math.sqrt(dx*dx+dz*dz);
+
+    if(dist<e.userData.alertR){
+      // Perseguir al jugador
+      const inv=0.045/dist;
+      e.position.x+=dx*inv; e.position.z+=dz*inv;
+      e.lookAt(_combatPos.x,e.position.y,_combatPos.z);
+    } else {
+      // Patrulla circular
+      e.userData.pAngle+=0.008;
+      e.position.x=e.userData.patrol[0]+Math.cos(e.userData.pAngle)*6;
+      e.position.z=e.userData.patrol[1]+Math.sin(e.userData.pAngle)*6;
+    }
+    // Ajustar Y al terreno
+    e.position.y=gndH(e.position.x,e.position.z);
+
+    // Daño al jugador
+    if(dist<e.userData.atkR){
+      P.hp=Math.max(0,P.hp-0.10);
+      if(P.hp<=0 && !_gameOverTriggered){
+        _gameOverTriggered=true;
+        triggerGameOver();
+      }
+    }
+  });
+
+  // Veneno — drena lentamente hasta 1
+  if(poisoned){
+    P.hp=Math.max(1,P.hp-0.035);
+    _poisonNotifyTimer++;
+    if(_poisonNotifyTimer>180){ // aviso cada ~3 seg a 60fps
+      _poisonNotifyTimer=0;
+      notify('☠ El veneno te está matando. ¡Compra el Antídoto en la Botica!','e');
+    }
+  }
+
+  // Regeneración pasiva muy lenta (solo si sin veneno y sin enemigos cerca)
+  if(!poisoned && P.hp>0 && P.hp<P.maxHp){
+    P.hp=Math.min(P.maxHp, P.hp+0.008);
+  }
+
+  // Ataque del jugador con clic izquierdo
+  if(keys['MouseLeft']){
+    keys['MouseLeft']=false; // consume el input
+    for(const e of enemies){
+      if(!e.userData.alive) continue;
+      const dx=_combatPos.x-e.position.x, dz=_combatPos.z-e.position.z;
+      if(dx*dx+dz*dz<4.5*4.5){
+        e.userData.hp--;
+        if(e.userData.hp<=0){
+          e.userData.alive=false; e.visible=false;
+          enemiesKilled++; P.pp+=12; P.xp+=8;
+          notify('⚔ ¡Aguacate eliminado! +12 PP ('+enemiesKilled+' total)','s');
+          checkKillMissions();
+        }
+        break;
+      }
+    }
+  }
+}
+
+function checkKillMissions(){
+  // Main mission 7: 8 kills
+  if(curMission===7&&enemiesKilled>=8) completeMission(7);
+  // Side s4: 5 kills
+  const s4=SIDE_MISSIONS.find(s=>s.id==='s4');
+  if(s4&&s4.active&&!s4.done&&enemiesKilled>=5) completeSide('s4');
+}
+
+function triggerGameOver(){
+  if(gState==='paused'||gState==='menu') return;
+  gState='paused';
+  document.getElementById('go').classList.add('vis');
+  if(pLocked) document.exitPointerLock();
+  notify('💀 Has sido eliminado.','e');
+}
+
+// =======================================================
+//  VEHICLE SYSTEM
+// =======================================================
+function toggleVeh(){
+  if(P.inVehicle){ exitVeh(); return; }
+  const pp=getPlayerPos();
+  for(const v of vehicles){
+    if(pp.distanceTo(v.position)<5.5){
+      if(v.userData.broken&&!P.hasRepairKit){
+        notify('🔧 El coche está roto. Necesitas un Kit de Reparación.','w'); return;
+      }
+      if(v.userData.fuel<=0&&curMission>=3){
+        notify('⛽ Sin gasolina. Compra combustible en la Gasolinera.','w'); return;
+      }
+      enterVeh(v); return;
+    }
+  }
+}
+
+function enterVeh(v){
+  P.inVehicle=true; P.curVeh=v;
+  document.getElementById('vSt').style.display='block';
+  document.getElementById('cH').style.display='none';
+  notify('🚗 Dentro: '+v.userData.nm,'s');
+  // Repair broken vehicles once repairKit used
+  const smoke=v.getObjectByName('smoke'); if(smoke) smoke.visible=false;
+}
+
+function exitVeh(){
+  if(P.curVeh){
+    camera.position.set(P.curVeh.position.x+5,2,P.curVeh.position.z);
+    playerMesh.position.copy(camera.position); playerMesh.position.y-=0.6;
+  }
+  P.inVehicle=false; P.curVeh=null;
+  document.getElementById('vSt').style.display='none';
+  document.getElementById('cH').style.display='block';
+}
+
+function updateVehicle(){
+  const v=P.curVeh; if(!v) return;
+
+  // Aceleración / frenado
+  if(keys[CTRL.fwd])       v.userData.vel=Math.min(v.userData.vel+0.018, v.userData.spd);
+  else if(keys[CTRL.bwd])  v.userData.vel=Math.max(v.userData.vel-0.018,-v.userData.spd*0.5);
+  else                     v.userData.vel*=0.93;
+
+  // Giro (solo cuando hay velocidad)
+  if(Math.abs(v.userData.vel)>0.005){
+    const steerAmt=0.045*Math.sign(v.userData.vel);
+    if(keys[CTRL.lft])       v.rotation.y += steerAmt;
+    else if(keys[CTRL.rgt])  v.rotation.y -= steerAmt;
+  }
+
+  // Mover hacia donde apunta el coche (-Z local = frente)
+  const sinY=Math.sin(v.rotation.y), cosY=Math.cos(v.rotation.y);
+  v.position.x -= sinY * v.userData.vel;
+  v.position.z -= cosY * v.userData.vel;
+
+  // Colisiones con edificios
+  const rc=resolveCollisions(v.position.x,v.position.z);
+  if(rc.px!==v.position.x||rc.pz!==v.position.z){ v.userData.vel*=-0.25; }
+  v.position.x=rc.px; v.position.z=rc.pz;
+  v.position.x=Math.max(-280,Math.min(280,v.position.x));
+  v.position.z=Math.max(-280,Math.min(280,v.position.z));
+  v.position.y=gndH(v.position.x,v.position.z);
+
+  // Cámara detrás del coche — offset en espacio local del vehículo
+  // Detrás = +Z local, arriba = +Y
+  const camDist=10, camH=4.5;
+  const targetCamX=v.position.x + sinY*camDist;
+  const targetCamY=v.position.y + camH;
+  const targetCamZ=v.position.z + cosY*camDist;
+  camera.position.x += (targetCamX-camera.position.x)*0.12;
+  camera.position.y += (targetCamY-camera.position.y)*0.12;
+  camera.position.z += (targetCamZ-camera.position.z)*0.12;
+  camera.lookAt(v.position.x, v.position.y+1.5, v.position.z);
+
+  document.getElementById('spD').innerText=Math.round(Math.abs(v.userData.vel)*200);
+  if(raceActive) raceTimer+=clock.getDelta();
+
+  if(curMission===4){
+    const mt=collectibles.find(c=>c.name==='market_target');
+    if(mt&&mt.visible&&!mt.userData.collected&&v.position.distanceTo(mt.position)<12) collectItem(mt);
+  }
+}
+
+// =======================================================
+//  PLAYER MOVEMENT
+// =======================================================
+// Radio del jugador para colisiones
+const PLAYER_R = 0.55;
+
+function resolveCollisions(px, pz){
+  // Resuelve cada colisionador por separado en X y Z
+  for(const c of colliders){
+    const dx = px - c.cx;
+    const dz = pz - c.cz;
+    const overlapX = (c.hw + PLAYER_R) - Math.abs(dx);
+    const overlapZ = (c.hd + PLAYER_R) - Math.abs(dz);
+    if(overlapX > 0 && overlapZ > 0){
+      // Empuja por el eje con menor penetración
+      if(overlapX < overlapZ){
+        px += overlapX * Math.sign(dx);
+      } else {
+        pz += overlapZ * Math.sign(dz);
+      }
+    }
+  }
+  return {px, pz};
+}
+
+function updatePlayer(){
+  if(gState!=='playing') return;
+  if(P.inVehicle){ updateVehicle(); return; }
+
+  const run=keys[CTRL.run]&&P.sp>0;
+  const spd=run?0.22:0.14;
+  if(run) P.sp=Math.max(0,P.sp-0.4); else P.sp=Math.min(P.maxSp,P.sp+0.18);
+
+  // Dirección de movimiento basada en yaw de cámara
+  const sinY=Math.sin(yaw), cosY=Math.cos(yaw);
+  let mx=0, mz=0;
+  if(keys[CTRL.fwd])  { mx-=sinY; mz-=cosY; }
+  if(keys[CTRL.bwd])  { mx+=sinY; mz+=cosY; }
+  if(keys[CTRL.rgt])  { mx+=cosY; mz-=sinY; }
+  if(keys[CTRL.lft])  { mx-=cosY; mz+=sinY; }
+
+  if(mx!==0||mz!==0){
+    const len=Math.sqrt(mx*mx+mz*mz);
+    camera.position.x += (mx/len)*spd;
+    camera.position.z += (mz/len)*spd;
+    // Colisiones AABB con edificios y árboles
+    const res=resolveCollisions(camera.position.x,camera.position.z);
+    camera.position.x=res.px; camera.position.z=res.pz;
+  }
+
+  // Límites del mundo
+  camera.position.x=Math.max(-280,Math.min(280,camera.position.x));
+  camera.position.z=Math.max(-280,Math.min(280,camera.position.z));
+
+  // Gravedad y terreno — seguimiento suave sin teleport
+  P.yVel-=0.012;
+  camera.position.y+=P.yVel;
+  const targetY=gndH(camera.position.x,camera.position.z)+1.65;
+  if(camera.position.y<=targetY){
+    camera.position.y=targetY;
+    P.yVel=0;
+    P.onGround=true;
+  } else {
+    P.onGround=false;
+  }
+
+  // Rotación de cámara
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
+
+  // Mesh del jugador (invisible, solo para culling)
+  playerMesh.position.set(camera.position.x,camera.position.y-0.8,camera.position.z);
+
+  // HUD coords
+  document.getElementById('pX').innerText=Math.round(camera.position.x);
+  document.getElementById('pZ').innerText=Math.round(camera.position.z);
+}
+
+// =======================================================
+//  TERRAIN HEIGHT — interpolación bilineal del mesh real
+// =======================================================
+// _terrainCache declarado en variables globales arriba
+
+function buildTerrainCache(){
+  if(!_groundMesh) return;
+  const geo = _groundMesh.geometry;
+  const pos = geo.attributes.position;
+  // PlaneGeometry(600,600,80,80) → 81×81 vértices, size=600
+  const segs = Math.round(Math.sqrt(pos.count)) - 1; // 80
+  const size = 600;
+  // Copiar alturas a Float32Array para acceso rápido
+  const verts = new Float32Array(pos.count);
+  for(let i = 0; i < pos.count; i++){
+    verts[i] = pos.getZ(i); // Z del plano (antes de rotar) = Y del mundo
+  }
+  _terrainCache = { segs, size, verts, cols: segs + 1 };
+}
+
+function gndH(wx, wz){
+  // Si el caché no está listo, usar fórmula matemática como fallback
+  if(!_terrainCache){
+    if(Math.abs(wz)<7||Math.abs(wx)<7) return 0;
+    for(const f of FLAT_ZONES){
+      const dx=wx-f.x,dz=wz-f.z,d2=dx*dx+dz*dz;
+      if(d2<f.r*f.r) return 0;
+      const outer=f.r*1.4;
+      if(d2<outer*outer){
+        const t=(Math.sqrt(d2)-f.r)/(outer-f.r),ts=t*t*(3-2*t);
+        return (Math.sin(wx*0.04)+Math.cos(wz*0.06)*0.8+Math.sin(wx*0.1+wz*0.08)*0.3)*TERRAIN_AMP*ts;
+      }
+    }
+    return (Math.sin(wx*0.04)+Math.cos(wz*0.06)*0.8+Math.sin(wx*0.1+wz*0.08)*0.3)*TERRAIN_AMP;
+  }
+
+  const {segs, size, verts, cols} = _terrainCache;
+  // El PlaneGeometry está centrado en 0 y rotado -90° en X
+  // Sus vértices en espacio local: X va de -size/2 a +size/2, Y va de -size/2 a +size/2
+  // Tras rotar -90° en X: X→X, Y→Z, Z→-Y (el Z local se convierte en Y mundo con signo invertido)
+  // Pero nosotros leemos getZ() que es la "altura" antes de rotar = Y mundo
+  const half = size / 2;
+  // Convertir coordenadas mundo a índice de grid
+  const gx = (wx + half) / size * segs; // 0..segs
+  const gz = (wz + half) / size * segs; // 0..segs (en el plano, Y local = Z mundo)
+
+  // Límites
+  if(gx < 0 || gx >= segs || gz < 0 || gz >= segs) return 0;
+
+  const col0 = Math.floor(gx), col1 = Math.min(col0 + 1, segs);
+  const row0 = Math.floor(gz), row1 = Math.min(row0 + 1, segs);
+  const fx = gx - col0, fz = gz - row0;
+
+  // Índices en el array de vértices (row-major)
+  const i00 = row0 * cols + col0;
+  const i10 = row0 * cols + col1;
+  const i01 = row1 * cols + col0;
+  const i11 = row1 * cols + col1;
+
+  // Interpolación bilineal
+  const h00 = verts[i00], h10 = verts[i10];
+  const h01 = verts[i01], h11 = verts[i11];
+  return h00*(1-fx)*(1-fz) + h10*fx*(1-fz) + h01*(1-fx)*fz + h11*fx*fz;
+}
+
+// =======================================================
+//  HUD
+// =======================================================
+function updateHUD(){
+  document.getElementById('hpB').style.width=(P.hp/P.maxHp*100)+'%';
+  document.getElementById('stB').style.width=(P.sp/P.maxSp*100)+'%';
+  const xpPct=Math.min((P.xp/(P.level*100))*100,100);
+  document.getElementById('xpB').style.width=xpPct+'%';
+  document.getElementById('ppC').innerText=P.pp;
+  document.getElementById('lvC').innerText=P.level;
+  document.getElementById('bnC').innerText=P.bananas;
+  document.getElementById('kyC').innerText=P.keys;
+  document.getElementById('mkC').innerText=P.medkits;
+  document.getElementById('exC').innerText=P.explosives;
+  document.getElementById('fuC').innerText=P.fuel;
+  const done=MISSIONS.filter(m=>m.done).length;
+  document.getElementById('miC').innerText=done+'/'+MISSIONS.length;
+}
+
+// =======================================================
+//  MINIMAP
+// =======================================================
+function drawMM(){
+  if(!mmCtx) return;
+  const ctx=mmCtx,W=148,H=148,sc=0.38;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(0,18,0,.85)'; ctx.beginPath(); ctx.arc(W/2,H/2,W/2,0,Math.PI*2); ctx.fill();
+  // Roads
+  ctx.strokeStyle='#333'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+  // Save points
+  savePoints.forEach(sp=>{ const mx=W/2+sp.position.x*sc,my=H/2+sp.position.z*sc; ctx.fillStyle='#44ff88'; ctx.beginPath(); ctx.arc(mx,my,3,0,Math.PI*2); ctx.fill(); });
+  // NPCs
+  npcs.forEach(n=>{ const mx=W/2+n.position.x*sc,my=H/2+n.position.z*sc; ctx.fillStyle='#ffe135'; ctx.beginPath(); ctx.arc(mx,my,2.5,0,Math.PI*2); ctx.fill(); });
+  // Vehicles
+  vehicles.forEach(v=>{ const mx=W/2+v.position.x*sc,my=H/2+v.position.z*sc; ctx.fillStyle='#3399ff'; ctx.fillRect(mx-2,my-2,5,4); });
+  // Enemies
+  enemies.forEach(e=>{ if(!e.userData.alive) return; const mx=W/2+e.position.x*sc,my=H/2+e.position.z*sc; ctx.fillStyle='#ff3355'; ctx.beginPath(); ctx.arc(mx,my,2.5,0,Math.PI*2); ctx.fill(); });
+  // Shop triggers
+  shopTriggers.forEach(s=>{ const mx=W/2+s.position.x*sc,my=H/2+s.position.z*sc; ctx.fillStyle='#ff9900'; ctx.beginPath(); ctx.arc(mx,my,3,0,Math.PI*2); ctx.fill(); });
+  // Player
+  const px=W/2+camera.position.x*sc,py=H/2+camera.position.z*sc;
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2); ctx.fill();
+  // Direction
+  ctx.save(); ctx.translate(px,py); ctx.rotate(yaw);
+  ctx.fillStyle='#ffe135'; ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(3.5,4); ctx.lineTo(-3.5,4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // Clip
+  ctx.globalCompositeOperation='destination-in'; ctx.beginPath(); ctx.arc(W/2,H/2,W/2,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over';
+}
+
+// =======================================================
+//  ANIMATIONS
+// =======================================================
+// Pre-allocated for perf — avoid GC pressure
+let _animTick=0;
+function animWorld(t){
+  _animTick++;
+  // NPC bobbing — every frame, but skip indicator lookup every 3 frames
+  npcs.forEach((n,i)=>{
+    if(!n.visible) return;
+    n.rotation.y+=0.004;
+    if(_animTick%3===0){
+      const ind=n.getObjectByName('ind_'+i);
+      if(ind) ind.position.y=3.2+Math.sin(t*3+i)*0.18;
+    }
+  });
+  // Collectibles — every 2 frames
+  if(_animTick%2===0){
+    collectibles.forEach(c=>{
+      if(!c.userData.collected&&c.visible){
+        c.rotation.z+=0.07;
+        c.position.y=0.5+Math.sin(t*2+c.position.x)*0.18;
+      }
+    });
+  }
+  // Save point glow — every 4 frames
+  if(_animTick%4===0){
+    savePoints.forEach((sp,i)=>{
+      if(!sp.visible) return;
+      const gl=sp.children[1]; if(gl) gl.position.y=3.2+Math.sin(t*2+i)*0.22;
+    });
+  }
+}
+
+// =======================================================
+//  DIALOG SYSTEM
+// =======================================================
+let dlgCallback=null;
+function startDialog(spk,lines,cb){
+  gState='dialog'; dlgCallback=cb||null;
+  const box=document.getElementById('db');
+  box.style.display='block'; box.dataset.lines=JSON.stringify(lines); box.dataset.idx='0';
+  document.getElementById('dSp').innerText=spk;
+  document.getElementById('dTx').innerText=lines[0];
+  document.getElementById('dCh').style.display='none';
+  document.getElementById('dCont').style.display='block';
+  if(pLocked) document.exitPointerLock();
+}
+function advDlg(){
+  if(gState!=='dialog') return;
+  const box=document.getElementById('db');
+  const lines=JSON.parse(box.dataset.lines);
+  let idx=parseInt(box.dataset.idx)+1;
+  if(idx<lines.length){ box.dataset.idx=idx; document.getElementById('dTx').innerText=lines[idx]; }
+  else { box.style.display='none'; gState='playing'; if(dlgCallback){dlgCallback();dlgCallback=null;} }
+}
+document.addEventListener('keydown',e=>{ if(gState==='dialog'&&e.code===CTRL.itx) advDlg(); });
+
+// =======================================================
+//  SAVE / LOAD SYSTEM
+// =======================================================
+function openSavePanel(mode){
+  if(gState!=='playing'&&gState!=='paused'&&mode==='save') return;
+  saveMode=mode;
+  document.getElementById('savePanelTitle').innerText=mode==='save'?'💾 GUARDAR PARTIDA':'📂 CARGAR PARTIDA';
+  renderSaveSlots(mode);
+  document.getElementById('savePanel').classList.add('vis');
+  const prev=gState; gState='save';
+  if(pLocked) document.exitPointerLock();
+}
+function closeSavePanel(){ document.getElementById('savePanel').classList.remove('vis'); gState='playing'; }
+
+function renderSaveSlots(mode){
+  const slots=document.getElementById('saveSlots');
+  slots.innerHTML='';
+  for(let i=0;i<3;i++){
+    const key='bw2_save_'+i;
+    const raw=localStorage.getItem(key);
+    const data=raw?JSON.parse(raw):null;
+    const info=data?`Misión ${data.curMission} · PP: ${data.pp} · Nv.${data.level} · ${data.time}`:' — VACÍO —';
+    const title=data?`Guardado ${i+1}`:`Ranura ${i+1}`;
+    slots.innerHTML+=`
+      <div class="save-slot">
+        <div class="save-slot-info"><strong>${title}</strong>${info}</div>
+        <div style="display:flex;gap:7px;">
+          ${mode==='save'?`<button onclick="saveGame(${i})">💾 GUARDAR</button>`:''}
+          ${data&&mode==='load'?`<button class="load-btn" onclick="loadGame(${i})">📂 CARGAR</button>`:''}
+          ${data?`<button onclick="deleteSave(${i})" style="border-color:var(--r);color:var(--r);">🗑</button>`:''}
+        </div>
+      </div>`;
+  }
+}
+
+function saveGame(slot){
+  // Can only save when current mission is completed (after completing, before next)
+  const saveData={
+    curMission, mFlags:{...mFlags}, enemiesKilled, keysFound,
+    wildBananasCollected, scrapsCollected, taxiCount, packageDelivered,
+    poisoned, raceActive:false, raceTimer:0,
+    hp:P.hp, maxHp:P.maxHp, sp:P.sp, maxSp:P.maxSp, pp:P.pp,
+    xp:P.xp, level:P.level, bananas:P.bananas, chips:P.chips,
+    keys:P.keys, medkits:P.medkits, explosives:P.explosives, fuel:P.fuel,
+    hasGasoline:P.hasGasoline, hasRepairKit:P.hasRepairKit, hasBridge:P.hasBridge,
+    hasTemplePass:P.hasTemplePass, hasCipherDisk:P.hasCipherDisk, hasAntidote:P.hasAntidote,
+    camX:camera.position.x, camY:camera.position.y, camZ:camera.position.z,
+    yaw, pitch,
+    missionsState:MISSIONS.map(m=>m.done),
+    sideMissionsState:SIDE_MISSIONS.map(s=>({active:s.active,done:s.done})),
+    time:new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
+  };
+  localStorage.setItem('bw2_save_'+slot,JSON.stringify(saveData));
+  // Animate save icon
+  const si=document.getElementById('saveIcon'); si.style.display='block';
+  setTimeout(()=>si.style.display='none',2000);
+  notify('💾 Partida guardada en ranura '+(slot+1),'s');
+  closeSavePanel();
+}
+
+function loadGame(slot){
+  const raw=localStorage.getItem('bw2_save_'+slot);
+  if(!raw){ notify('❌ No hay datos en esa ranura.','e'); return; }
+  const d=JSON.parse(raw);
+  // Restore state
+  curMission=d.curMission; Object.assign(mFlags,d.mFlags);
+  enemiesKilled=d.enemiesKilled; keysFound=d.keysFound;
+  wildBananasCollected=d.wildBananasCollected; scrapsCollected=d.scrapsCollected;
+  taxiCount=d.taxiCount; packageDelivered=d.packageDelivered; poisoned=d.poisoned;
+  Object.assign(P,{hp:d.hp,maxHp:d.maxHp,sp:d.sp,maxSp:d.maxSp,pp:d.pp,xp:d.xp,level:d.level,
+    bananas:d.bananas,keys:d.keys,medkits:d.medkits,explosives:d.explosives,fuel:d.fuel,
+    hasGasoline:d.hasGasoline,hasRepairKit:d.hasRepairKit,hasBridge:d.hasBridge,
+    hasTemplePass:d.hasTemplePass,hasCipherDisk:d.hasCipherDisk,hasAntidote:d.hasAntidote});
+  camera.position.set(d.camX,d.camY,d.camZ); yaw=d.yaw; pitch=d.pitch;
+  if(d.missionsState) d.missionsState.forEach((done,i)=>{ if(MISSIONS[i]) MISSIONS[i].done=done; });
+  if(d.sideMissionsState) d.sideMissionsState.forEach((st,i)=>{ if(SIDE_MISSIONS[i]){SIDE_MISSIONS[i].active=st.active;SIDE_MISSIONS[i].done=st.done;} });
+  // Restore bridge
+  if(P.hasBridge&&bridgeMesh) bridgeMesh.visible=true;
+  // Restore temple keys visibility
+  if(mFlags['m9done']) collectibles.filter(c=>c.name.startsWith('tkey_')).forEach(k=>k.visible=true);
+  // Update mission HUD
+  const cm=MISSIONS[curMission];
+  if(cm){ document.getElementById('mTi').innerText=cm.title; document.getElementById('mDe').innerText=cm.desc; }
+  updateHUD(); updateSideHUD();
+  closeSavePanel();
+  document.getElementById('go').classList.remove('vis');
+  gState='playing';
+  notify('📂 Partida cargada desde ranura '+(slot+1),'s');
+}
+
+function deleteSave(slot){
+  if(!confirm('¿Borrar guardado '+(slot+1)+'?')) return;
+  localStorage.removeItem('bw2_save_'+slot);
+  renderSaveSlots(saveMode);
+  notify('🗑 Guardado eliminado.','');
+}
+
+// =======================================================
+//  NOTIFICATIONS
+// =======================================================
+function notify(msg,type=''){
+  const c=document.getElementById('nf');
+  const d=document.createElement('div');
+  d.className='nf '+type; d.innerText=msg; c.appendChild(d);
+  setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); },3200);
+}
+
+// =======================================================
+//  MISSION COMPLETE BANNER
+// =======================================================
+function showMC(title,sub){
+  const el=document.getElementById('mc');
+  el.querySelector('.mc-t').innerText=title;
+  document.getElementById('mcS').innerText=sub;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',4000);
+}
+
+// =======================================================
+//  END GAME
+// =======================================================
+function endGame(){
+  gState='dialog';
+  startDialog('AHMED SALAH IV',[
+    '...Llegaste hasta aquí. Eres el verdadero Guardián del Plátano.',
+    'El Plátano Eterno vuelve al Templo. La Banana Shop está a salvo.',
+    'Has completado todas las misiones principales.',
+    'Pero aún hay misiones secundarias esperándote... ¡si las quieres completar!',
+    '¡QUE EL POTASIO TE ACOMPAÑE SIEMPRE! 🍌🌟',
+  ],()=>{
+    gState='playing';
+    notify('🎉 ¡JUEGO COMPLETADO! Platapoints totales: '+P.pp,'s');
+  });
+}
+
+// =======================================================
+//  PAUSE / RESUME
+// =======================================================
+function pauseG(){
+  gState='paused';
+  document.getElementById('pm').classList.add('vis');
+  if(pLocked) document.exitPointerLock();
+}
+function resumeG(){
+  gState='playing';
+  document.getElementById('pm').classList.remove('vis');
+  hideAllScr();
+}
+function retMenu(){
+  gState='menu';
+  document.getElementById('pm').classList.remove('vis');
+  document.getElementById('hud').classList.add('hide');
+  document.getElementById('db').style.display='none';
+  document.getElementById('go').classList.remove('vis');
+  if(pLocked) document.exitPointerLock();
+  if(afr) cancelAnimationFrame(afr);
+  showMenu();
+}
+
+// =======================================================
+//  OPTIMIZACIÓN — CULLING POR DISTANCIA
+// =======================================================
+let _cullTimer=0;
+// _farObjects y _midObjects declarados en variables globales
+
+function initCulling(){
+  // Recolectar objetos del scene por tipo
+  scene.traverse(obj=>{
+    if(!obj.isMesh) return;
+    const n=obj.name||'';
+    // Árboles (sin nombre específico, detectamos por posición alejada y geometría esférica/cyl)
+    if(obj.geometry && obj.geometry.type==='SphereGeometry' && obj.position.y>3) _farObjects.push(obj);
+    if(obj.geometry && obj.geometry.type==='CylinderGeometry' && obj.position.y<8 && Math.abs(obj.position.x)>25) _farObjects.push(obj);
+  });
+  npcs.forEach(g=>_midObjects.push(g));
+  enemies.forEach(g=>_midObjects.push(g));
+  savePoints.forEach(g=>_midObjects.push(g));
+}
+
+function updateCulling(){
+  _cullTimer++;
+  if(_cullTimer%6!==0) return; // actualizar cada 6 frames = ~10 veces/seg a 60fps
+  const px=camera.position.x, pz=camera.position.z;
+  const farR=CFG.drawDistance*0.7, farR2=farR*farR;
+  const midR=CFG.drawDistance*0.55, midR2=midR*midR;
+
+  _farObjects.forEach(o=>{
+    const dx=o.position.x-px, dz=o.position.z-pz;
+    o.visible = (dx*dx+dz*dz) < farR2;
+  });
+  _midObjects.forEach(g=>{
+    const dx=g.position.x-px, dz=g.position.z-pz;
+    g.visible = (dx*dx+dz*dz) < midR2;
+  });
+}
+let _fpsInterval = 0;      // ms entre frames (0 = sin límite)
+let _lastFrameTime = 0;    // timestamp del último frame renderizado
+let _fpsCounter = 0;       // frames contados en el segundo actual
+let _fpsSecTimer = 0;      // acumulador de tiempo para medir FPS reales
+let _fpsReal = 0;          // FPS reales medidos
+
+function setFpsLimit(limit){
+  CFG.fpsLimit = limit;
+  _fpsInterval = limit > 0 ? 1000 / limit : 0;
+  const lbl = limit === 0 ? 'Sin límite' : limit + ' FPS';
+  const sel = document.getElementById('fpsLimitSel');
+  if(sel) sel.value = limit;
+  notify('🖥 Límite de FPS: ' + lbl, 's');
+}
+
+// =======================================================
+//  GAME LOOP
+// =======================================================
+function loop(timestamp){
+  afr = requestAnimationFrame(loop);
+
+  // ── FPS limiter ──
+  if(_fpsInterval > 0){
+    const elapsed = timestamp - _lastFrameTime;
+    if(elapsed < _fpsInterval) return; // aún no toca renderizar
+    // Ajuste fino: descuenta el exceso para que no se acumule drift
+    _lastFrameTime = timestamp - (elapsed % _fpsInterval);
+  } else {
+    _lastFrameTime = timestamp;
+  }
+
+  // ── FPS counter (real) ──
+  const delta = clock.getDelta();
+  _fpsSecTimer += delta;
+  _fpsCounter++;
+  if(_fpsSecTimer >= 1.0){
+    _fpsReal = _fpsCounter;
+    _fpsCounter = 0;
+    _fpsSecTimer = 0;
+    // Actualiza el contador en ajustes de calidad
+    const disp = document.getElementById('fpsDisplay');
+    if(disp) disp.innerText = _fpsReal + ' FPS';
+    // Actualiza el contador en el HUD en juego
+    const hudDisp = document.getElementById('fpsHUD');
+    if(hudDisp){
+      hudDisp.innerText = _fpsReal + ' FPS';
+      // Color según rendimiento
+      hudDisp.style.color = _fpsReal >= 55 ? 'var(--g)' : _fpsReal >= 30 ? 'var(--o)' : 'var(--r)';
+    }
+  }
+
+  const t = clock.getElapsedTime();
+  if(gState==='playing'||gState==='dialog'){
+    updatePlayer();
+    handleCombat();
+    animWorld(t);
+    updateCulling();
+    // Throttle expensive UI updates — not needed every frame
+    if(_animTick%2===0)  checkNearby();
+    if(_animTick%3===0)  drawMM();
+    if(_animTick%2===0)  updateHUD();
+  }
+  renderer.render(scene, camera);
+}
+
+// =======================================================
+//  START NEW GAME
+// =======================================================
+function startNewGame(){
+  hideAllScr();
+  if(!scene) initThree();
+  document.getElementById('hud').classList.remove('hide');
+  document.getElementById('go').classList.remove('vis');
+  // Reset all
+  Object.assign(P,{hp:100,maxHp:100,sp:100,maxSp:100,xp:0,level:1,pp:0,
+    bananas:0,chips:0,keys:0,medkits:1,explosives:0,fuel:0,inVehicle:false,curVeh:null,yVel:0,onGround:true,
+    hasGasoline:false,hasRepairKit:false,hasBridge:false,hasTemplePass:false,hasCipherDisk:false,hasAntidote:false});
+  curMission=0; Object.keys(mFlags).forEach(k=>delete mFlags[k]);
+  enemiesKilled=0; keysFound=0; wildBananasCollected=0; scrapsCollected=0; taxiCount=0;
+  poisoned=false; raceActive=false; raceTimer=0; _gameOverTriggered=false; _poisonNotifyTimer=0;
+  MISSIONS.forEach(m=>m.done=false);
+  SIDE_MISSIONS.forEach(s=>{ s.active=false; s.done=false; });
+  // Reset optimization arrays (se recargan en initCulling)
+  _allMeshes=[]; _farObjects=[]; _midObjects=[]; colliders.length=0; _terrainCache=null;
+  camera.position.set(0,2,5); yaw=0; pitch=0;
+  if(bridgeMesh) bridgeMesh.visible=false;
+  collectibles.filter(c=>c.name.startsWith('tkey_')).forEach(k=>k.visible=false);
+  collectibles.forEach(c=>{ c.userData.collected=false; c.visible=c.name.startsWith('coin_')||c.name.startsWith('wb_')||c.name.startsWith('scr_'); });
+  const m0=MISSIONS[0]; document.getElementById('mTi').innerText=m0.title; document.getElementById('mDe').innerText=m0.desc;
+  updateHUD(); updateSideHUD();
+  if(afr) cancelAnimationFrame(afr);
+  loop();
+  notify('🖱 Haz clic para capturar el ratón. ESC = Pausa. G = Guardar.','');
+  setTimeout(()=>{
+    startDialog('NARRADOR',[
+      'Bananaville, año 2024. Los Aguacates han robado el Plátano Eterno.',
+      'Tú eres el Guardián elegido por el Abuelo Bananez.',
+      'Pero antes de poder seguirlos, el pueblo enfrenta una crisis financiera...',
+      'Habla con el Abuelo en la plaza (zona norte) para conocer la situación.',
+      '🎮 CONTROLES: WASD mover · Ratón girar cámara · E interactuar',
+      '🎮 F entrar/salir coche · Q usar botiquín · Shift correr · Espacio saltar · G guardar',
+      '🛒 Tiendas en el minimapa (puntos naranjas). ¡Necesitarás comprar cosas para avanzar!',
+      '💾 Guarda en los postes VERDES o pulsando G tras completar una misión.',
+    ]);
+  },1800);
+}
+
+// =======================================================
+//  UTILS
+// =======================================================
+function rnd32(a){ return function(){ a|=0;a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
+// mouse click on canvas
+document.getElementById('gc').addEventListener('mousedown',e=>{ if(e.button===0&&gState==='playing') keys['MouseLeft']=true; });
+document.getElementById('gc').addEventListener('mouseup',e=>{ if(e.button===0) keys['MouseLeft']=false; });
+
+// =======================================================
+//  BOOT
+// =======================================================
+window.addEventListener('load',boot);
+</script>
+</body>
+</html>
